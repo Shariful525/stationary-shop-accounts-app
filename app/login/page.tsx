@@ -1,15 +1,24 @@
 import React from "react";
 import { LoginForm } from "@/components/auth/login-form";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { Store, ShieldCheck, FileCheck, Banknote, Sparkles } from "lucide-react";
+import { ShieldCheck, FileCheck, Banknote, Sparkles } from "lucide-react";
 import { Metadata } from "next";
+import { getAppSettings } from "@/lib/app-settings";
 
-export const metadata: Metadata = {
-  title: "Login | SmartStationery & Accounts",
-  description: "Sign in to manage computer stationary sales, citizen services, customer CRM, and ledger accounts.",
-};
+export const dynamic = "force-dynamic";
 
-export default function LoginPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getAppSettings();
+  return {
+    title: `Login | ${settings.shopName}`,
+    description:
+      "Sign in to manage computer stationary sales, citizen services, customer CRM, and ledger accounts.",
+  };
+}
+
+export default async function LoginPage() {
+  const settings = await getAppSettings();
+
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center bg-zinc-50 dark:bg-zinc-950 p-4 sm:p-6 lg:p-8 transition-colors duration-200 relative">
       {/* Top Bar Floating Theme Switcher */}
@@ -17,10 +26,10 @@ export default function LoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-zinc-200/90 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900/60">
+      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-md overflow-hidden border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60">
         
         {/* Left Side: Brand & Feature Showcase (Deep Classic Obsidian) */}
-        <div className="lg:col-span-5 bg-zinc-950 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-850">
+        <div className="lg:col-span-5 bg-zinc-950 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-800">
           {/* Subtle background glow */}
           <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-zinc-800/40 rounded-full blur-3xl pointer-events-none" />
 
@@ -31,12 +40,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-inner">
-                  <Store className="h-6 w-6 text-zinc-100" />
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">SmartStationery</h1>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{settings.shopName}</h1>
               <p className="text-sm text-zinc-400 leading-relaxed">
                 Integrated shop business management, citizen identity service applications, and real-time virtual cash ledger.
               </p>
@@ -58,7 +62,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative z-10 pt-8 border-t border-zinc-850 text-[11px] text-zinc-500">
+          <div className="relative z-10 pt-8 border-t border-zinc-800 text-[11px] text-zinc-500">
             Enterprise Shop Accounting System • Modern Web App
           </div>
         </div>

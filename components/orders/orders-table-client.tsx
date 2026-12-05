@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
-import { ManageOrderModal } from "@/components/orders/manage-order-modal";
-import { OrderInvoiceModal } from "@/components/orders/order-invoice-modal";
+import { OrderRowActions } from "@/components/orders/order-row-actions";
+import type { OrderRowData } from "@/components/orders/order-types";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { AuthUser } from "@/lib/auth/session";
 import { OrderStatus, PaymentStatus } from "@prisma/client";
@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Clock,
   CheckCircle2,
-  AlertCircle,
   FileCheck2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -25,38 +24,8 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 
-interface OrderItem {
-  id: string;
-  orderNumber: string;
-  totalAmount: number;
-  paidAmount: number;
-  dueAmount: number;
-  status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  customValues: any[];
-  deliveryDate: Date | null;
-  completedAt: Date | null;
-  notes: string | null;
-  createdAt: Date;
-  customer: {
-    id: string;
-    name: string;
-    phone: string;
-    nidNumber: string | null;
-    birthRegNumber: string | null;
-    currentDue: number;
-  };
-  service: {
-    id?: string;
-    name: string;
-  };
-  servedBy: {
-    name: string;
-  } | null;
-}
-
 interface OrdersTableClientProps {
-  orders: OrderItem[];
+  orders: OrderRowData[];
   user: AuthUser;
 }
 
@@ -149,7 +118,7 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
             Pending
           </span>
         );
@@ -180,9 +149,12 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
+    <div
+      className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden"
+      dir="ltr"
+    >
       {/* Search & Filter Header Bar */}
-      <div className="p-4 border-b border-zinc-150 dark:border-zinc-850 space-y-3">
+      <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
@@ -200,8 +172,8 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
           </div>
 
           {/* Radix UI Filter Dropdowns */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="w-48">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="w-full sm:w-52">
               <Select
                 value={statusFilter}
                 onValueChange={(val) => {
@@ -227,7 +199,7 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
               </Select>
             </div>
 
-            <div className="w-40">
+            <div className="w-full sm:w-44">
               <Select
                 value={paymentFilter}
                 onValueChange={(val) => {
@@ -251,7 +223,7 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
                 title="Reset Filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -262,12 +234,12 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
         </div>
 
         {/* Live Filter Indicator */}
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-zinc-500 dark:text-zinc-400">
           <span>
-            Found <span className="font-bold text-slate-800 dark:text-white">{filteredOrders.length}</span> matching order(s)
+            Found <span className="font-semibold text-zinc-900 dark:text-zinc-100">{filteredOrders.length}</span> matching order(s)
           </span>
           {orders.length !== filteredOrders.length && (
-            <span className="text-blue-600 dark:text-blue-400 font-medium">
+            <span className="text-zinc-600 dark:text-zinc-400">
               Filtered from {orders.length} total
             </span>
           )}
@@ -275,28 +247,28 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
       </div>
 
       {/* Orders Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-600 uppercase text-[10px] tracking-wider dark:bg-slate-800/50 dark:border-slate-800 dark:text-slate-400">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[920px] text-left text-sm">
+          <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
             <tr>
-              <th className="py-3 px-4">Order / Date</th>
-              <th className="py-3 px-4">Customer</th>
-              <th className="py-3 px-4">Service</th>
-              <th className="py-3 px-4">Workflow Status</th>
-              <th className="py-3 px-4">Payment</th>
-              <th className="py-3 px-4 text-right">Total Amount</th>
-              <th className="py-3 px-4 text-right">Due</th>
-              <th className="py-3 px-4 text-right">Staff</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Order / Date</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Customer</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Service</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Status</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Payment</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Total</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Due</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Staff</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {paginatedOrders.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-12 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <FileCheck2 className="h-8 w-8 text-slate-300 dark:text-slate-600" />
-                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    <FileCheck2 className="h-8 w-8 text-zinc-300 dark:text-zinc-600" />
+                    <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                       No service orders match your filter criteria
                     </p>
                     <button
@@ -313,28 +285,28 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
               paginatedOrders.map((order) => (
                 <tr
                   key={order.id}
-                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                  className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
                 >
-                  <td className="py-3.5 px-4">
-                    <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="px-4 py-3 align-middle">
+                    <div className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
                       {order.orderNumber}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-zinc-400">
                       {formatDateTime(order.createdAt)}
                     </div>
                   </td>
 
-                  <td className="py-3.5 px-4">
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                  <td className="px-4 py-3 align-middle">
+                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {order.customer.name}
                     </div>
-                    <div className="text-[10px] text-slate-400 font-mono">
+                    <div className="text-[10px] text-zinc-400 font-mono">
                       {order.customer.phone}
                     </div>
                   </td>
 
-                  <td className="py-3.5 px-4 max-w-xs">
-                    <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                  <td className="px-4 py-3 align-middle max-w-xs">
+                    <div className="font-medium text-zinc-800 dark:text-zinc-200 truncate">
                       {order.service.name}
                     </div>
                     {order.customValues.length > 0 && (
@@ -344,32 +316,31 @@ export function OrdersTableClient({ orders, user }: OrdersTableClientProps) {
                     )}
                   </td>
 
-                  <td className="py-3.5 px-4">{getStatusBadge(order.status)}</td>
+                  <td className="px-4 py-3 align-middle">{getStatusBadge(order.status)}</td>
 
-                  <td className="py-3.5 px-4">{getPaymentBadge(order.paymentStatus)}</td>
+                  <td className="px-4 py-3 align-middle">{getPaymentBadge(order.paymentStatus)}</td>
 
-                  <td className="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle text-right font-bold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
                     {formatCurrency(order.totalAmount)}
                   </td>
 
-                  <td className="py-3.5 px-4 text-right font-medium whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle text-right font-medium whitespace-nowrap">
                     {order.dueAmount > 0 ? (
                       <span className="text-rose-600 font-bold">
                         {formatCurrency(order.dueAmount)}
                       </span>
                     ) : (
-                      <span className="text-slate-400">৳0.00</span>
+                      <span className="text-zinc-400">{formatCurrency(0)}</span>
                     )}
                   </td>
 
-                  <td className="py-3.5 px-4 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle text-right text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
                     {order.servedBy?.name || "Staff"}
                   </td>
 
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <div className="flex items-center justify-end gap-1">
-                      <OrderInvoiceModal order={order as any} />
-                      <ManageOrderModal order={order as any} user={user} />
+                  <td className="px-4 py-3 align-middle text-right whitespace-nowrap">
+                    <div className="flex items-center justify-end">
+                      <OrderRowActions order={order} user={user} />
                     </div>
                   </td>
                 </tr>

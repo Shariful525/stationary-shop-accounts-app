@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -64,7 +64,7 @@ export function SearchableSelect({
           <button
             type="button"
             className={cn(
-              "flex h-9 w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 shadow-xs transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:focus:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-50 text-left",
+              "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:focus:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-50 text-left",
               triggerClassName
             )}
           >
@@ -89,7 +89,7 @@ export function SearchableSelect({
           <DropdownMenu.Content
             align="start"
             sideOffset={4}
-            className="z-60 min-w-[220px] max-w-[420px] w-[var(--radix-dropdown-menu-trigger-width)] rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 animate-in fade-in-80 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
+            className="z-60 min-w-[220px] max-w-[420px] w-[var(--radix-dropdown-menu-trigger-width)] rounded-md border border-zinc-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-zinc-900 animate-in fade-in-80 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
           >
             {/* Search Input Box */}
             <div className="relative mb-1 px-1.5 pt-1 pb-1.5 border-b border-zinc-100 dark:border-zinc-800">
@@ -100,7 +100,7 @@ export function SearchableSelect({
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800 pl-8 pr-7 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-400 transition"
+                className="w-full rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 pl-8 pr-7 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-700 dark:focus:ring-zinc-300 transition"
                 autoFocus
               />
               {search && (
@@ -131,7 +131,7 @@ export function SearchableSelect({
                         setOpen(false);
                       }}
                       className={cn(
-                        "flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs outline-none cursor-pointer transition select-none",
+                        "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs outline-none cursor-pointer transition select-none",
                         isSelected
                           ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold"
                           : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
@@ -182,3 +182,4 @@ export function SearchableSelect({
     </div>
   );
 }
+

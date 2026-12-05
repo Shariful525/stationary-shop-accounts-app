@@ -18,9 +18,15 @@ import {
   Users,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { SearchableSelect, SearchableSelectOption } from "@/components/ui/searchable-select";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
 
-interface UserItem {
+export interface UserItem {
   id: string;
   name: string;
   email: string;
@@ -42,18 +48,18 @@ interface UsersTableClientProps {
   isSuperAdmin: boolean;
 }
 
-const ROLE_FILTER_OPTIONS: SearchableSelectOption[] = [
-  { value: "ALL", label: "All Role Tiers", badge: "All" },
-  { value: RoleType.SUPER_ADMIN, label: "Super Administrator", badge: "Root" },
-  { value: RoleType.ADMIN, label: "Administrator", badge: "Manager" },
-  { value: RoleType.STAFF, label: "Staff Operator", badge: "Counter" },
-  { value: RoleType.CUSTOM, label: "Custom Granular Access", badge: "Custom" },
+const ROLE_FILTER_OPTIONS = [
+  { value: "ALL", label: "All Role Tiers" },
+  { value: RoleType.SUPER_ADMIN, label: "Super Administrator" },
+  { value: RoleType.ADMIN, label: "Administrator" },
+  { value: RoleType.STAFF, label: "Staff Operator" },
+  { value: RoleType.CUSTOM, label: "Custom Access" },
 ];
 
-const STATUS_FILTER_OPTIONS: SearchableSelectOption[] = [
-  { value: "ALL", label: "All Account Statuses", badge: "All" },
-  { value: "ACTIVE", label: "Active Members Only", badge: "Active" },
-  { value: "DEACTIVATED", label: "Deactivated / Locked", badge: "Blocked" },
+const STATUS_FILTER_OPTIONS = [
+  { value: "ALL", label: "All Account Statuses" },
+  { value: "ACTIVE", label: "Active Members Only" },
+  { value: "DEACTIVATED", label: "Deactivated / Locked" },
 ];
 
 export function UsersTableClient({
@@ -112,9 +118,12 @@ export function UsersTableClient({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+    <div
+      className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden"
+      dir="ltr"
+    >
       {/* Search & Filter Header Bar */}
-      <div className="p-4 border-b border-slate-100 dark:border-slate-800 space-y-3">
+      <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
@@ -127,60 +136,82 @@ export function UsersTableClient({
                 setCurrentPage(1);
               }}
               placeholder="Search personnel by name, email, or mobile phone..."
-              className="pl-10 text-xs"
+              className="pl-10 h-10 text-xs"
             />
           </div>
 
           {/* Filter Dropdowns */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 w-[200px]">
-              <Filter className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-              <SearchableSelect
-                options={ROLE_FILTER_OPTIONS}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="w-full sm:w-52">
+              <Select
                 value={roleFilter}
                 onValueChange={(val) => {
                   setRoleFilter(val);
                   setCurrentPage(1);
                 }}
-                placeholder="Role Tier"
-                searchPlaceholder="Search roles..."
-              />
+              >
+                <SelectTrigger className="h-10 text-xs">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <Filter className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                    <SelectValue placeholder="All Role Tiers" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLE_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            <div className="w-[180px]">
-              <SearchableSelect
-                options={STATUS_FILTER_OPTIONS}
+            <div className="w-full sm:w-48">
+              <Select
                 value={statusFilter}
                 onValueChange={(val) => {
                   setStatusFilter(val);
                   setCurrentPage(1);
                 }}
-                placeholder="Account Status"
-                searchPlaceholder="Search status..."
-              />
+              >
+                <SelectTrigger className="h-10 text-xs">
+                  <SelectValue placeholder="All Account Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {(searchTerm || roleFilter !== "ALL" || statusFilter !== "ALL") && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 transition"
-                title="Reset all filters"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                title="Reset Filters"
               >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset</span>
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Reset</span>
               </button>
             )}
           </div>
         </div>
 
         {/* Live Filter Indicator */}
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
           <span>
-            Found <span className="font-bold text-slate-800 dark:text-white">{filteredUsers.length}</span> personnel member(s)
+            Found{" "}
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">
+              {filteredUsers.length}
+            </span>{" "}
+            personnel member(s)
           </span>
           {users.length !== filteredUsers.length && (
-            <span className="text-blue-600 dark:text-blue-400 font-medium">
+            <span className="font-medium text-zinc-600 dark:text-zinc-400">
               Filtered from {users.length} total
             </span>
           )}
@@ -188,36 +219,36 @@ export function UsersTableClient({
       </div>
 
       {/* Users Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-600 uppercase text-[10px] tracking-wider dark:bg-slate-800/50 dark:border-slate-800 dark:text-slate-400">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[920px] text-left text-sm">
+          <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
             <tr>
-              <th className="py-3 px-4">User Details</th>
-              <th className="py-3 px-4">Email</th>
-              <th className="py-3 px-4">Role & Access Tier</th>
-              <th className="py-3 px-4">Granular Permissions</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4">Last Login</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">User Details</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Email</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Role & Access Tier</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Granular Permissions</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Status</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Last Login</th>
               {isSuperAdmin && (
-                <th className="py-3 px-4 text-right">Super Admin Actions</th>
+                <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Actions</th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {paginatedUsers.length === 0 ? (
               <tr>
                 <td colSpan={isSuperAdmin ? 7 : 6} className="py-12 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <Users className="h-8 w-8 text-slate-300 dark:text-slate-600" />
-                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    <Users className="h-8 w-8 text-zinc-400 dark:text-zinc-600" />
+                    <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                       No team members match your filter criteria
                     </p>
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="mt-1 text-xs text-blue-600 hover:underline dark:text-blue-400"
+                      className="mt-1 text-xs text-zinc-900 hover:underline dark:text-zinc-100 font-medium"
                     >
-                      Clear search and filter query
+                      Reset search filters
                     </button>
                   </div>
                 </td>
@@ -228,32 +259,32 @@ export function UsersTableClient({
                 return (
                   <tr
                     key={u.id}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                    className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
                   >
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <div className="flex items-center gap-2.5">
                         {u.avatarUrl ? (
                           <img
                             src={u.avatarUrl}
                             alt={u.name}
-                            className="h-8 w-8 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700 shadow-xs shrink-0"
+                            className="h-9 w-9 shrink-0 rounded-md object-cover border border-zinc-200 dark:border-zinc-700"
                           />
                         ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white font-bold text-xs dark:bg-zinc-100 dark:text-zinc-950 shrink-0">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-900 font-bold text-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100">
                             {u.name.charAt(0).toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <div className="min-w-0">
+                          <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                             <span>{u.name}</span>
                             {u.id === currentUser.id && (
-                              <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-1.5 py-0.2 rounded font-normal">
+                              <span className="text-[10px] bg-zinc-100 text-zinc-600 px-1.5 py-0.5 rounded font-medium dark:bg-zinc-800 dark:text-zinc-400">
                                 You
                               </span>
                             )}
                           </div>
                           {u.phone && (
-                            <div className="text-[10px] text-slate-400 font-mono">
+                            <div className="text-[11px] text-zinc-400 font-mono">
                               {u.phone}
                             </div>
                           )}
@@ -261,11 +292,11 @@ export function UsersTableClient({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3 align-middle text-zinc-700 dark:text-zinc-300">
                       {u.email}
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <span
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           isUserSuperAdmin
@@ -274,7 +305,7 @@ export function UsersTableClient({
                             ? "bg-blue-100 text-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
                             : u.roleType === RoleType.CUSTOM
                             ? "bg-purple-100 text-purple-900 dark:bg-purple-950/40 dark:text-purple-200"
-                            : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300"
+                            : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300"
                         }`}
                       >
                         {isUserSuperAdmin ? (
@@ -290,13 +321,13 @@ export function UsersTableClient({
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       {isUserSuperAdmin ? (
                         <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/60 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800">
-                          ⭐ Unrestricted (Full Bypass)
+                          Unrestricted (Full Bypass)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           <span className="font-bold text-blue-600 dark:text-blue-400">
                             {u.permissions.length}
                           </span>{" "}
@@ -305,7 +336,7 @@ export function UsersTableClient({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       {u.isActive ? (
                         <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
                           <CheckCircle2 className="h-3 w-3" /> Active
@@ -317,14 +348,14 @@ export function UsersTableClient({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-400 whitespace-nowrap">
+                    <td className="px-4 py-3 align-middle text-zinc-400 whitespace-nowrap">
                       {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Never logged in"}
                     </td>
 
                     {/* Actions Column: Strictly rendered ONLY for Super Admin */}
                     {isSuperAdmin && (
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5 text-left" dir="ltr">
+                      <td className="px-4 py-3 align-middle text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
                           <EditUserModal
                             user={{
                               id: u.id,

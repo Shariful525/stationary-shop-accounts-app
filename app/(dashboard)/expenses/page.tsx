@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { requireAuth } from "@/lib/auth/rbac";
 import prisma from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
@@ -67,7 +67,7 @@ export default async function ExpensesPage() {
       {/* Summary KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total All-Time Expenses */}
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-900/50 dark:bg-rose-950/30">
+        <div className="rounded-md border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-900/50 dark:bg-rose-950/30">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-rose-800 dark:text-rose-300 uppercase tracking-wider">
               Total All-Time Expenses
@@ -83,7 +83,7 @@ export default async function ExpensesPage() {
         </div>
 
         {/* Today's Expenses */}
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/30">
+        <div className="rounded-md border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/30">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
               Today&apos;s Expenses
@@ -99,7 +99,7 @@ export default async function ExpensesPage() {
         </div>
 
         {/* Available Cash in Drawer */}
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 dark:border-blue-900/50 dark:bg-blue-950/30">
+        <div className="rounded-md border border-blue-200 bg-blue-50/70 p-5 dark:border-blue-900/50 dark:bg-blue-950/30">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase tracking-wider">
               Available Drawer Balance
@@ -124,3 +124,4 @@ export default async function ExpensesPage() {
     </div>
   );
 }
+

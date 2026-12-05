@@ -39,7 +39,7 @@ export default async function CustomersPage() {
       </div>
 
       {/* Customer Directory with Real-Time Search, Balance Filter & Pagination */}
-      <CustomersDirectoryClient customers={customers as any} user={user} />
+      <CustomersDirectoryClient customers={customers} user={user} />
     </div>
   );
 }

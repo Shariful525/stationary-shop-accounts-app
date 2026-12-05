@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { AuthUser } from "@/lib/auth/session";
 import { formatCurrency } from "@/lib/utils";
 import { Wallet, ArrowUpRight, ArrowDownLeft, SlidersHorizontal, ShieldCheck } from "lucide-react";
@@ -28,7 +28,7 @@ export function CashOverview({
   user: AuthUser;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-md border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -47,21 +47,21 @@ export function CashOverview({
           <div className="flex items-center gap-2">
             <Link
               href="/ledger?action=deposit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
             >
               <ArrowDownLeft className="h-3.5 w-3.5" />
               <span>Cash In</span>
             </Link>
             <Link
               href="/ledger?action=withdraw"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700 active:scale-[0.98]"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />
               <span>Withdraw</span>
             </Link>
             <Link
               href="/ledger?action=adjust"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-sm transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-amber-600" />
               <span>Adjust</span>
@@ -73,7 +73,7 @@ export function CashOverview({
       {/* Main Drawer Balance Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         {/* Current Cash in Drawer (Primary highlight) */}
-        <div className="sm:col-span-2 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white shadow-sm">
+        <div className="sm:col-span-2 rounded-md bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white">
           <div className="flex items-center justify-between text-blue-100">
             <span className="text-xs font-semibold uppercase tracking-wider">
               Current Cash in Hand
@@ -90,7 +90,7 @@ export function CashOverview({
         </div>
 
         {/* Total Withdrawals */}
-        <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
+        <div className="rounded-md border border-amber-100 bg-amber-50/70 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300 block">
             Total Withdrawn
           </span>
@@ -103,7 +103,7 @@ export function CashOverview({
         </div>
 
         {/* Total Expenses Paid */}
-        <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
+        <div className="rounded-md border border-rose-100 bg-rose-50/70 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 block">
             Total Expenses
           </span>
@@ -118,3 +118,4 @@ export function CashOverview({
     </div>
   );
 }
+

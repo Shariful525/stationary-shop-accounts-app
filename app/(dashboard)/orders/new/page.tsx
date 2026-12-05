@@ -5,8 +5,13 @@ import { NewOrderForm } from "@/components/orders/new-order-form";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-export default async function NewOrderPage() {
+export default async function NewOrderPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ customerId?: string }>;
+}) {
   await requireAuth();
+  const { customerId } = await searchParams;
 
   const [customers, services, accounts] = await Promise.all([
     prisma.customer.findMany({
@@ -33,19 +38,25 @@ export default async function NewOrderPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl items-start gap-3">
         <Link
           href="/orders"
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          aria-label="Back to orders"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Create Service Application
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Intake customer request, capture citizen documents, and settle cash payment into the ledger
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+              New Service Application
+            </h1>
+            <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+              Intake
+            </span>
+          </div>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
+            Select a customer, capture the service details, and settle the counter payment.
           </p>
         </div>
       </div>
@@ -54,6 +65,7 @@ export default async function NewOrderPage() {
         customers={customers}
         services={services}
         accounts={accounts}
+        initialCustomerId={customerId}
       />
     </div>
   );

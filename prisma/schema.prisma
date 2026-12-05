@@ -438,3 +438,25 @@ model LedgerEntry {
   @@index([createdAt])
   @@map("ledger_entries")
 }
+
+// ==========================================
+// 9. SHOP SETTINGS (SINGLETON)
+// ==========================================
+
+model ShopSettings {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  key            String   @unique @default("default")
+  shopName       String   @default("SmartStationery & Citizen Online Services")
+  shopPhone      String   @default("+880 1700-000000")
+  shopEmail      String?
+  shopAddress    String   @default("Holding 42, Road 7, Dhanmondi, Dhaka-1205, Bangladesh")
+  invoiceFooter  String   @default("Thank you for choosing SmartStationery! Official government fees & printed documents are non-refundable after delivery.")
+  currencyCode   String   @default("BDT")
+  currencySymbol String   @default("৳")
+  timezone       String   @default("Asia/Dhaka")
+  autoPrint      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("shop_settings")
+}

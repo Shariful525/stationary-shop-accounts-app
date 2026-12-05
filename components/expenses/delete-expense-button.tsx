@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { deleteExpenseAction } from "@/actions/expense-actions";
@@ -47,7 +47,7 @@ export function DeleteExpenseButton({
             setError(null);
             setIsOpen(true);
           }}
-          className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
+          className="rounded-md p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition"
           title="Remove & Reverse to Cash Drawer"
         >
           <Trash2 className="h-4 w-4" />
@@ -55,33 +55,33 @@ export function DeleteExpenseButton({
       </PermissionGate>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm animate-in fade-in sm:p-4">
+          <div className="my-auto w-full max-w-md max-h-[90vh] overflow-y-auto whitespace-normal rounded-md border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950 sm:p-6">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
                 <Trash2 className="h-5 w-5" />
               </div>
-              <div className="flex-1">
-                <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                  Remove Expense & Refund Cash?
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold text-zinc-900 break-words dark:text-zinc-100">
+                  Remove Expense &amp; Refund Cash?
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 break-words dark:text-zinc-400">
                   Are you sure you want to remove <span className="font-semibold text-zinc-900 dark:text-zinc-100">{title}</span> ({expenseNumber})?
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-emerald-50/70 p-3.5 text-xs text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60">
+            <div className="mt-4 flex items-start gap-2.5 rounded-md bg-emerald-50/70 p-3.5 text-xs text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60">
               <ArrowDownLeft className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
-              <span className="leading-relaxed">
+              <span className="min-w-0 leading-relaxed break-words">
                 <strong className="font-bold">{formatCurrency(amount)}</strong> will be immediately refunded back into the <strong>Shop Cash Drawer</strong> and logged in the ledger audit trail.
               </span>
             </div>
 
             {error && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:border-rose-900/50 dark:text-rose-300">
+              <div className="mt-4 flex items-start gap-2 rounded-md bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:border-rose-900/50 dark:text-rose-300">
                 <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{error}</span>
+                <span className="min-w-0 break-words">{error}</span>
               </div>
             )}
 
@@ -89,7 +89,7 @@ export function DeleteExpenseButton({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-full sm:w-auto rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
               >
                 Cancel
               </button>
@@ -97,7 +97,7 @@ export function DeleteExpenseButton({
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition"
               >
                 {isDeleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Confirm Refund & Remove
@@ -109,3 +109,4 @@ export function DeleteExpenseButton({
     </>
   );
 }
+

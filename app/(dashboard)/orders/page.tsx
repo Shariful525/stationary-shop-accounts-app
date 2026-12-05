@@ -32,13 +32,13 @@ export default async function OrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
             <span>Service Applications & Orders</span>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
               {orders.length} Orders
             </span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
             Track citizen service workflow, NID/Passport processing stages, and invoice settlements
           </p>
         </div>
@@ -46,7 +46,7 @@ export default async function OrdersPage() {
         <PermissionGate user={user} permission={Permission.ORDERS_CREATE}>
           <Link
             href="/orders/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-95 transition"
+            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 active:scale-95 transition"
           >
             <Plus className="h-4 w-4" />
             <span>New Service Application</span>
@@ -55,7 +55,7 @@ export default async function OrdersPage() {
       </div>
 
       {/* Orders Client with Search, Filters, and Pagination */}
-      <OrdersTableClient orders={orders as any} user={user} />
+      <OrdersTableClient orders={orders} user={user} />
     </div>
   );
 }

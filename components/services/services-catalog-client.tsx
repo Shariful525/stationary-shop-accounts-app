@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import { formatCurrency } from "@/lib/utils";
@@ -102,7 +102,7 @@ export function ServicesCatalogClient({
   return (
     <div className="space-y-4">
       {/* Search & Filter Header Bar with Radix UI Controls */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 space-y-3">
+      <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Input using Radix/Tailwind Input */}
           <div className="relative flex-1">
@@ -120,9 +120,9 @@ export function ServicesCatalogClient({
           </div>
 
           {/* Radix UI Dropdowns for Filters */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto">
             {/* Category Dropdown */}
-            <div className="w-44">
+            <div className="w-full sm:w-48">
               <Select
                 value={categoryFilter}
                 onValueChange={(val) => {
@@ -148,7 +148,7 @@ export function ServicesCatalogClient({
             </div>
 
             {/* Status Dropdown */}
-            <div className="w-36">
+            <div className="w-full sm:w-40">
               <Select
                 value={statusFilter}
                 onValueChange={(val) => {
@@ -174,7 +174,7 @@ export function ServicesCatalogClient({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
                 title="Reset Filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -185,7 +185,7 @@ export function ServicesCatalogClient({
         </div>
 
         {/* Live Filter Indicator */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-zinc-850">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-zinc-800">
           <span>
             Found <span className="font-bold text-zinc-900 dark:text-zinc-100">{filteredServices.length}</span> matching service(s)
           </span>
@@ -198,7 +198,7 @@ export function ServicesCatalogClient({
       </div>
 
       {/* Services Directory Table */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
+      <div className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
         {paginatedServices.length === 0 ? (
           <div className="p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-2">
@@ -216,21 +216,21 @@ export function ServicesCatalogClient({
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs whitespace-nowrap min-w-[780px]">
-              <thead className="bg-zinc-50/75 border-b border-zinc-150 text-zinc-500 uppercase text-[10px] font-bold tracking-wider dark:bg-zinc-900/40 dark:border-zinc-800 dark:text-zinc-400">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[940px] text-left text-sm whitespace-nowrap">
+              <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
                 <tr>
-                  <th className="py-3.5 px-4 font-semibold">Service / Code</th>
-                  <th className="py-3.5 px-4 font-semibold">Category</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Custom Fields</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Shop Fee</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Govt Fee</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Retail Total</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Status</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
+                  <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Service / Code</th>
+                  <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Category</th>
+                  <th className="h-11 px-4 align-middle text-center font-semibold text-xs tracking-wide whitespace-nowrap">Custom Fields</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Shop Fee</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Govt Fee</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Retail Total</th>
+                  <th className="h-11 px-4 align-middle text-center font-semibold text-xs tracking-wide whitespace-nowrap">Status</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-150 dark:divide-zinc-850">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {paginatedServices.map((service) => {
                   const totalRetail = service.baseCharge + service.govtFee;
                   const customFieldCount = Array.isArray(service.customFields)
@@ -243,17 +243,17 @@ export function ServicesCatalogClient({
                       className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
                     >
                       {/* Service Name & Code */}
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-[10px] font-bold uppercase bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300">
+                      <td className="px-4 py-3 align-middle">
+                        <div className="flex flex-col-reverse items-start gap-1.5">
+                          <span className="inline-flex w-fit items-center font-mono text-[10px] font-bold uppercase bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300">
                             {service.code}
                           </span>
-                          <div>
-                            <span className="font-bold text-zinc-900 dark:text-zinc-100 block truncate max-w-[220px]">
+                          <div className="min-w-0 max-w-[240px]">
+                            <span className="font-bold text-zinc-900 dark:text-zinc-100 block truncate">
                               {service.name}
                             </span>
                             {service.description && (
-                              <span className="text-[11px] text-zinc-400 block truncate max-w-[220px]">
+                              <span className="text-[11px] text-zinc-400 block truncate">
                                 {service.description}
                               </span>
                             )}
@@ -262,14 +262,14 @@ export function ServicesCatalogClient({
                       </td>
 
                       {/* Category */}
-                      <td className="py-3 px-4">
-                        <span className="inline-flex items-center rounded-lg bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-850 dark:text-zinc-300">
+                      <td className="px-4 py-3 align-middle">
+                        <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-850 dark:text-zinc-300">
                           {service.category?.name || "General"}
                         </span>
                       </td>
 
                       {/* Dynamic Custom Fields */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="px-4 py-3 align-middle text-center">
                         {customFieldCount > 0 ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
                             <FileText className="h-3 w-3" />
@@ -281,22 +281,22 @@ export function ServicesCatalogClient({
                       </td>
 
                       {/* Shop Fee */}
-                      <td className="py-3 px-4 text-right font-medium text-zinc-700 dark:text-zinc-300 font-mono">
+                      <td className="px-4 py-3 align-middle text-right font-medium text-zinc-700 dark:text-zinc-300 font-mono">
                         {formatCurrency(service.baseCharge)}
                       </td>
 
                       {/* Govt Fee */}
-                      <td className="py-3 px-4 text-right font-medium text-zinc-700 dark:text-zinc-300 font-mono">
+                      <td className="px-4 py-3 align-middle text-right font-medium text-zinc-700 dark:text-zinc-300 font-mono">
                         {service.govtFee > 0 ? formatCurrency(service.govtFee) : "—"}
                       </td>
 
                       {/* Retail Total */}
-                      <td className="py-3 px-4 text-right font-bold text-zinc-900 dark:text-zinc-100 font-mono text-sm">
+                      <td className="px-4 py-3 align-middle text-right font-bold text-zinc-900 dark:text-zinc-100 font-mono text-sm">
                         {formatCurrency(totalRetail)}
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="px-4 py-3 align-middle text-center">
                         {service.isActive ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                             <CheckCircle2 className="h-3 w-3" /> Active
@@ -309,7 +309,7 @@ export function ServicesCatalogClient({
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="px-4 py-3 align-middle text-right">
                         <div className="flex items-center justify-end">
                           <ServiceCardActions
                             service={service}
@@ -326,23 +326,21 @@ export function ServicesCatalogClient({
           </div>
         )}
 
-        {/* Table Pagination */}
         {totalItems > 0 && (
-          <div className="border-t border-zinc-150 dark:border-zinc-850 p-3 sm:p-4">
-            <PaginationBar
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              pageSize={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setCurrentPage(1);
-              }}
-            />
-          </div>
+          <PaginationBar
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+          />
         )}
       </div>
     </div>
   );
 }
+

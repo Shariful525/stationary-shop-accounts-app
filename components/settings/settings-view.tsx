@@ -1,431 +1,365 @@
 "use client";
 
-import React, { useState, useActionState } from "react";
-import { AuthUser } from "@/lib/auth/session";
+import React, { useActionState, useMemo, useState } from "react";
+import { updateShopSettingsAction, type SettingsActionResult } from "@/actions/settings-actions";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  changePasswordAction,
-  updateMyProfileAction,
-  PasswordChangeResult,
-  ProfileUpdateResult,
-} from "@/actions/auth-actions";
-import { ImageUpload } from "@/components/ui/image-upload";
-import {
-  User,
-  Lock,
-  Store,
-  Sliders,
-  CheckCircle2,
   AlertCircle,
+  CheckCircle2,
+  Globe2,
   Loader2,
-  ShieldCheck,
-  Receipt,
-  Phone,
-  Mail,
-  MapPin,
-  Sparkles,
+  ReceiptText,
+  Save,
+  Store,
 } from "lucide-react";
 
+type ShopSettingsInitial = {
+  shopName: string;
+  shopPhone: string | null;
+  shopEmail: string | null;
+  shopAddress: string | null;
+  invoiceFooter: string | null;
+  currencyCode: string;
+  currencySymbol: string;
+  timezone: string;
+  autoPrint: boolean;
+};
+
 interface SettingsViewProps {
-  user: AuthUser;
+  initialSettings: ShopSettingsInitial;
 }
 
-export function SettingsView({ user }: SettingsViewProps) {
-  const [activeTab, setActiveTab] = useState<"profile" | "shop" | "preferences">("profile");
+const CURRENCY_OPTIONS = [
+  { code: "BDT", symbol: "৳", label: "Bangladeshi Taka (BDT)" },
+  { code: "USD", symbol: "$", label: "US Dollar (USD)" },
+  { code: "EUR", symbol: "€", label: "Euro (EUR)" },
+  { code: "GBP", symbol: "£", label: "British Pound (GBP)" },
+  { code: "INR", symbol: "₹", label: "Indian Rupee (INR)" },
+  { code: "SAR", symbol: "﷼", label: "Saudi Riyal (SAR)" },
+  { code: "AED", symbol: "د.إ", label: "UAE Dirham (AED)" },
+  { code: "MYR", symbol: "RM", label: "Malaysian Ringgit (MYR)" },
+  { code: "SGD", symbol: "S$", label: "Singapore Dollar (SGD)" },
+  { code: "CAD", symbol: "C$", label: "Canadian Dollar (CAD)" },
+  { code: "AUD", symbol: "A$", label: "Australian Dollar (AUD)" },
+] as const;
 
-  // Profile update state
-  const [profileState, profileFormAction, isProfilePending] = useActionState(
-    async (prev: ProfileUpdateResult | null, formData: FormData) => {
-      return await updateMyProfileAction(prev, formData);
+const TIMEZONE_OPTIONS = [
+  { value: "Asia/Dhaka", label: "Asia/Dhaka (UTC+06:00)" },
+  { value: "Asia/Kolkata", label: "Asia/Kolkata (UTC+05:30)" },
+  { value: "Asia/Dubai", label: "Asia/Dubai (UTC+04:00)" },
+  { value: "Asia/Riyadh", label: "Asia/Riyadh (UTC+03:00)" },
+  { value: "Asia/Singapore", label: "Asia/Singapore (UTC+08:00)" },
+  { value: "Asia/Kuala_Lumpur", label: "Asia/Kuala_Lumpur (UTC+08:00)" },
+  { value: "Europe/London", label: "Europe/London (UTC+00:00/+01:00)" },
+  { value: "Europe/Berlin", label: "Europe/Berlin (UTC+01:00/+02:00)" },
+  { value: "America/New_York", label: "America/New_York (UTC-05:00/-04:00)" },
+  { value: "America/Chicago", label: "America/Chicago (UTC-06:00/-05:00)" },
+  { value: "America/Los_Angeles", label: "America/Los_Angeles (UTC-08:00/-07:00)" },
+  { value: "Australia/Sydney", label: "Australia/Sydney (UTC+10:00/+11:00)" },
+  { value: "UTC", label: "UTC (UTC+00:00)" },
+] as const;
+
+export function SettingsView({ initialSettings }: SettingsViewProps) {
+  const [currencyCode, setCurrencyCode] = useState(initialSettings.currencyCode || "BDT");
+  const [timezone, setTimezone] = useState(initialSettings.timezone || "Asia/Dhaka");
+  const [autoPrint, setAutoPrint] = useState(!!initialSettings.autoPrint);
+  const [shop, setShop] = useState({
+    shopName: initialSettings.shopName || "",
+    shopPhone: initialSettings.shopPhone || "",
+    shopEmail: initialSettings.shopEmail || "",
+    shopAddress: initialSettings.shopAddress || "",
+    invoiceFooter: initialSettings.invoiceFooter || "",
+  });
+
+  const selectedCurrency = useMemo(
+    () => CURRENCY_OPTIONS.find((c) => c.code === currencyCode) || CURRENCY_OPTIONS[0],
+    [currencyCode]
+  );
+
+  const [state, formAction, isPending] = useActionState(
+    async (prev: SettingsActionResult | null, formData: FormData) => {
+      formData.set("currencyCode", currencyCode);
+      formData.set("currencySymbol", selectedCurrency.symbol);
+      formData.set("timezone", timezone);
+      formData.set("autoPrint", autoPrint ? "true" : "false");
+      return await updateShopSettingsAction(prev, formData);
     },
     null
   );
 
-  // Password change state
-  const [passwordState, passwordFormAction, isPasswordPending] = useActionState(
-    async (prev: PasswordChangeResult | null, formData: FormData) => {
-      const res = await changePasswordAction(prev, formData);
-      return res;
-    },
-    null
-  );
+  const updateShop = (key: keyof typeof shop) => (value: string) =>
+    setShop((prev) => ({ ...prev, [key]: value }));
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
+    <div className="w-full space-y-6 animate-in fade-in duration-300">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <span>Account & Business Settings</span>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300">
-            {user.roleType === "SUPER_ADMIN" ? "Super Admin" : "Staff"}
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Shop Settings
+          </h1>
+          <span className="rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            Business profile
           </span>
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-          Manage your personal operator profile, change admin credentials, and customize shop preferences.
+        </div>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          Manage your shop identity, invoice details, and regional formatting used across the app.
         </p>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-px overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab("profile")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === "profile"
-              ? "border-zinc-900 text-zinc-900 dark:border-white dark:text-white"
-              : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-          }`}
-        >
-          <User className="h-4 w-4" />
-          <span>My Profile & Password</span>
-        </button>
+      <form action={formAction} className="space-y-5">
+        {state?.error && <InlineAlert type="error" message={state.error} />}
+        {state?.success && (
+          <InlineAlert type="success" message={state.message || "Shop settings saved."} />
+        )}
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("shop")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === "shop"
-              ? "border-zinc-900 text-zinc-900 dark:border-white dark:text-white"
-              : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-          }`}
-        >
-          <Store className="h-4 w-4" />
-          <span>Shop & Invoice Profile</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("preferences")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === "preferences"
-              ? "border-zinc-900 text-zinc-900 dark:border-white dark:text-white"
-              : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-          }`}
-        >
-          <Sliders className="h-4 w-4" />
-          <span>General Preferences</span>
-        </button>
-      </div>
-
-      {/* Tab 1: Profile & Password */}
-      {activeTab === "profile" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Profile Details Card */}
-          <div className="lg:col-span-6 rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 space-y-5">
-            <div className="flex items-center gap-3 pb-4 border-b border-zinc-150 dark:border-zinc-800">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm shadow-sm">
-                <User className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
-                  Operator Profile Details
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Update your display name, contact phone, and avatar
-                </p>
-              </div>
-            </div>
-
-            {profileState?.error && (
-              <div className="flex items-start gap-2.5 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                <span>{profileState.error}</span>
-              </div>
-            )}
-
-            {profileState?.success && (
-              <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-200">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-                <span>{profileState.message}</span>
-              </div>
-            )}
-
-            <form action={profileFormAction} className="space-y-4">
-              {/* Profile Picture Upload with R2 */}
-              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/40">
-                <ImageUpload
-                  label="Profile Picture"
-                  urlFieldName="avatarUrl"
-                  keyFieldName="avatarKey"
-                  initialUrl={user.avatarUrl}
-                  folder="users"
-                  fallbackInitial={user.name}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  defaultValue={user.name}
-                  placeholder="Your full name"
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Email Address (Login ID)
-                </label>
-                <div className="flex items-center gap-2">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          <Section
+            icon={Store}
+            title="Shop identity"
+            description="The business name and contact details used on receipts and invoices."
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
+                <Field label="Shop / business name" required>
                   <input
-                    type="email"
-                    disabled
-                    value={user.email}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-100 p-2.5 sm:p-3 text-xs sm:text-sm text-zinc-500 font-mono dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400 cursor-not-allowed"
+                    name="shopName"
+                    required
+                    value={shop.shopName}
+                    onChange={(e) => updateShop("shopName")(e.target.value)}
+                    placeholder="e.g. SmartStationery & Citizen Services"
+                    className={inputClass()}
                   />
-                  <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 shrink-0">
-                    Verified
-                  </span>
-                </div>
-                <p className="text-[11px] text-zinc-400 mt-1">
-                  Email identifier is linked to your login session and RBAC access tier.
-                </p>
+                </Field>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Mobile Phone (Optional)
-                </label>
+              <Field label="Shop phone / WhatsApp">
                 <input
-                  type="tel"
-                  name="phone"
-                  defaultValue={user.phone || ""}
-                  placeholder="e.g. 017XXXXXXXX"
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                  name="shopPhone"
+                  value={shop.shopPhone}
+                  onChange={(e) => updateShop("shopPhone")(e.target.value)}
+                  placeholder="e.g. +880 17XX-XXXXXX"
+                  className={`${inputClass()} font-mono`}
                 />
-              </div>
+              </Field>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isProfilePending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
-                >
-                  {isProfilePending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  Save Profile Changes
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Change Password Card */}
-          <div className="lg:col-span-6 rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 space-y-5">
-            <div className="flex items-center gap-3 pb-4 border-b border-zinc-150 dark:border-zinc-800">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm shadow-sm">
-                <Lock className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
-                  Security & Change Password
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Update your master operator password with strict verification
-                </p>
-              </div>
-            </div>
-
-            {passwordState?.error && (
-              <div className="flex items-start gap-2.5 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                <span>{passwordState.error}</span>
-              </div>
-            )}
-
-            {passwordState?.success && (
-              <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-200">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-                <span>{passwordState.message}</span>
-              </div>
-            )}
-
-            <form action={passwordFormAction} className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Current Password *
-                </label>
+              <Field label="Shop email">
                 <input
-                  type="password"
-                  name="currentPassword"
-                  required
-                  placeholder="Enter current password"
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                  name="shopEmail"
+                  type="email"
+                  value={shop.shopEmail}
+                  onChange={(e) => updateShop("shopEmail")(e.target.value)}
+                  placeholder="e.g. shop@example.com"
+                  className={inputClass()}
                 />
+              </Field>
+
+              <div className="md:col-span-2">
+                <Field label="Shop address">
+                  <textarea
+                    name="shopAddress"
+                    rows={2}
+                    value={shop.shopAddress}
+                    onChange={(e) => updateShop("shopAddress")(e.target.value)}
+                    placeholder="Street, area, city, postal code"
+                    className={textareaClass()}
+                  />
+                </Field>
               </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  New Password * (Min 6 Characters)
-                </label>
-                <input
-                  type="password"
-                  name="newPassword"
-                  required
-                  minLength={6}
-                  placeholder="Enter new strong password"
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Confirm New Password *
-                </label>
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  required
-                  minLength={6}
-                  placeholder="Re-type new password to confirm"
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-                />
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isPasswordPending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
-                >
-                  {isPasswordPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  Update Master Password
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 2: Shop & Invoice Profile */}
-      {activeTab === "shop" && (
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-zinc-150 dark:border-zinc-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm shadow-sm">
-              <Store className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
-                Shop Business Profile & Invoice Header
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Information appearing on customer receipts, challan tokens, and billing printouts
-              </p>
-            </div>
-          </div>
+          </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                Business Legal / Shop Name
-              </label>
-              <input
-                type="text"
-                defaultValue="SmartStationery & Citizen Online Services"
-                className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                Counter Helpline / WhatsApp
-              </label>
-              <input
-                type="tel"
-                defaultValue="+880 1700-000000"
-                className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                Shop Physical Address (Printed on Invoices)
-              </label>
-              <input
-                type="text"
-                defaultValue="Holding 42, Road 7, Dhanmondi, Dhaka-1205, Bangladesh"
-                className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                Receipt / Invoice Footer Note
-              </label>
+          <div className="space-y-5">
+            <Section
+              icon={ReceiptText}
+              title="Invoice & printing"
+              description="Control what customers see on printed bills and how printing behaves."
+            >
+            <Field
+              label="Invoice footer note"
+              hint="Shown at the bottom of every printed invoice. Keep it short and useful."
+            >
               <textarea
-                rows={2}
-                defaultValue="Thank you for choosing SmartStationery! Official government fees & printed documents are non-refundable after delivery."
-                className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                name="invoiceFooter"
+                rows={3}
+                value={shop.invoiceFooter}
+                onChange={(e) => updateShop("invoiceFooter")(e.target.value)}
+                placeholder="e.g. Thank you for your business. Government fees are non-refundable."
+                className={textareaClass()}
               />
+            </Field>
+
+            <div className="flex items-start justify-between gap-3 rounded-md border border-zinc-200 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Auto-open print preview
+                </p>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  Open the print flow automatically after an order is finalized.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAutoPrint((value) => !value)}
+                aria-pressed={autoPrint}
+                aria-label="Toggle auto print"
+                className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                  autoPrint
+                    ? "border-zinc-900 bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100"
+                    : "border-zinc-300 bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform dark:bg-zinc-900 ${
+                    autoPrint ? "translate-x-6 dark:bg-zinc-950" : "translate-x-1"
+                  }`}
+                />
+              </button>
             </div>
+          </Section>
+
+            <Section
+              icon={Globe2}
+              title="Currency & timezone"
+              description="Formatting used in amount fields, tables, dashboards, and date displays."
+            >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Field label="Currency">
+                <Select value={currencyCode} onValueChange={setCurrencyCode}>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Select currency" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CURRENCY_OPTIONS.map((currency) => (
+                      <SelectItem key={currency.code} value={currency.code}>
+                        {currency.label} ({currency.symbol})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <Field
+                label="Currency symbol"
+                hint="Automatically applied from the selected currency."
+              >
+                <input
+                  value={selectedCurrency.symbol}
+                  readOnly
+                  className={`${inputClass()} bg-zinc-50 font-semibold dark:bg-zinc-900/50`}
+                />
+              </Field>
+
+              <div className="md:col-span-2">
+                <Field label="Timezone" hint="Used for order timestamps, invoices, and reports.">
+                  <Select value={timezone} onValueChange={setTimezone}>
+                    <SelectTrigger className="h-10">
+                      <SelectValue placeholder="Select timezone" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIMEZONE_OPTIONS.map((tz) => (
+                        <SelectItem key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
+            </div>
+            </Section>
           </div>
         </div>
-      )}
 
-      {/* Tab 3: General Preferences */}
-      {activeTab === "preferences" && (
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 space-y-5">
-          <div className="flex items-center gap-3 pb-4 border-b border-zinc-150 dark:border-zinc-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm shadow-sm">
-              <Sliders className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
-                Application Preferences & Display
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Configure currency display, table density, and printing defaults
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4 text-xs">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200/80 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/40">
-              <div>
-                <span className="font-bold text-zinc-900 dark:text-white block">
-                  Currency Symbol & Formatting
-                </span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Default currency format across orders, ledgers and reports
-                </span>
-              </div>
-              <span className="font-mono font-bold px-3 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">
-                BDT (৳)
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200/80 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/40">
-              <div>
-                <span className="font-bold text-zinc-900 dark:text-white block">
-                  Auto-Open Print Preview After Order Finalization
-                </span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Automatically launches browser print modal for instant receipt generation
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                Enabled
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200/80 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/40">
-              <div>
-                <span className="font-bold text-zinc-900 dark:text-white block">
-                  Timezone & Locale
-                </span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Asia/Dhaka (UTC+6) standard timestamp formatting
-                </span>
-              </div>
-              <span className="font-mono font-medium px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
-                UTC+06:00
-              </span>
-            </div>
-          </div>
+        <div className="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <button type="submit" disabled={isPending} className={primaryBtnClass()}>
+            {isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            {isPending ? "Saving..." : "Save settings"}
+          </button>
         </div>
-      )}
+      </form>
     </div>
   );
+}
+
+function Section({
+  icon: Icon,
+  title,
+  description,
+  children,
+}: {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="flex items-center gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+          <Icon className="h-4 w-4" />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">{description}</p>
+        </div>
+      </div>
+      <div className="space-y-4 p-5">{children}</div>
+    </section>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  required,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+        {label}
+        {required && <span className="text-rose-500"> *</span>}
+      </label>
+      {children}
+      {hint && <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">{hint}</p>}
+    </div>
+  );
+}
+
+function InlineAlert({ type, message }: { type: "error" | "success"; message: string }) {
+  const isError = type === "error";
+  const Icon = isError ? AlertCircle : CheckCircle2;
+  return (
+    <div
+      className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
+        isError
+          ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
+          : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300"
+      }`}
+    >
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+function inputClass() {
+  return "h-10 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100";
+}
+
+function textareaClass() {
+  return "w-full resize-y rounded-md border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100";
+}
+
+function primaryBtnClass() {
+  return "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white";
 }

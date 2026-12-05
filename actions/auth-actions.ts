@@ -135,11 +135,14 @@ export async function changePasswordAction(
       data: { passwordHash },
     });
 
-    revalidatePath("/settings");
+    revalidatePath("/profile");
     return { success: true, message: "Your password has been changed successfully!" };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Change password action error:", error);
-    return { success: false, error: error.message || "Failed to change password." };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to change password.",
+    };
   }
 }
 
@@ -171,20 +174,25 @@ export async function updateMyProfileAction(
       return { success: false, error: "Your full name is required." };
     }
 
-    const updateData: any = { name, phone };
-    if (avatarUrl !== undefined) updateData.avatarUrl = avatarUrl;
-    if (avatarKey !== undefined) updateData.avatarKey = avatarKey;
-
     await prisma.user.update({
       where: { id: sessionUser.id },
-      data: updateData,
+      data: {
+        name,
+        phone,
+        ...(avatarUrl !== undefined ? { avatarUrl } : {}),
+        ...(avatarKey !== undefined ? { avatarKey } : {}),
+      },
     });
 
-    revalidatePath("/settings");
+    revalidatePath("/", "layout");
+    revalidatePath("/profile");
     revalidatePath("/dashboard");
     return { success: true, message: "Profile information updated successfully!" };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update profile action error:", error);
-    return { success: false, error: error.message || "Failed to update profile." };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update profile.",
+    };
   }
 }

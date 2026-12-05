@@ -1,8 +1,10 @@
-"use client";
+﻿"use client";
 
 import React, { useActionState, useState } from "react";
 import { createServiceAction, ServiceActionResult } from "@/actions/service-actions";
 import { Plus, X, Trash2, Layers, AlertCircle, Loader2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 interface Category {
   id: string;
@@ -62,7 +64,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition"
+        className="inline-flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition"
       >
         <Plus className="h-4 w-4" />
         <span>Create New Service</span>
@@ -70,11 +72,11 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-3 sm:p-4 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl sm:rounded-3xl border border-zinc-200/90 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 my-auto max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="w-full max-w-2xl rounded-md sm:rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 my-auto max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 sm:p-6 border-b border-zinc-150 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm font-extrabold text-sm">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-md bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm">
                   <Layers className="h-5 w-5" />
                 </div>
                 <div>
@@ -89,14 +91,14 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {state?.error && (
-              <div className="mx-4 sm:mx-6 mt-4 flex items-start gap-2.5 rounded-2xl bg-rose-50 p-3.5 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
+              <div className="mx-4 sm:mx-6 mt-4 flex items-start gap-2.5 rounded-md bg-rose-50 p-3.5 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
                 <span>{state.error}</span>
               </div>
@@ -113,7 +115,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                     name="name"
                     required
                     placeholder="e.g. NID Correction Application"
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                    className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
                   />
                 </div>
                 <div>
@@ -125,7 +127,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                     name="code"
                     required
                     placeholder="e.g. NID_CORR"
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono uppercase outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                    className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono uppercase outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
                   />
                 </div>
               </div>
@@ -135,18 +137,16 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                   <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                     Category *
                   </label>
-                  <select
-                    name="categoryId"
-                    required
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition font-medium"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select name="categoryId" required defaultValue="">
+                    <SelectTrigger className="h-10 text-sm">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
@@ -160,7 +160,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                     name="baseCharge"
                     required
                     placeholder="100.00"
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                    className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
                   />
                 </div>
 
@@ -174,7 +174,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                     min="0"
                     name="govtFee"
                     placeholder="0.00"
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                    className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
                   />
                 </div>
               </div>
@@ -187,12 +187,12 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                   name="description"
                   rows={2}
                   placeholder="Instructions for counter staff or customer prerequisites..."
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
+                  className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-xs sm:text-sm outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400 transition"
                 />
               </div>
 
               {/* Dynamic Custom Fields Schema Builder */}
-              <div className="rounded-2xl border border-zinc-200/90 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
+              <div className="rounded-md border border-zinc-200 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
                 <div className="flex items-center justify-between mb-1.5">
                   <h4 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">
                     Dynamic Custom Fields (For Application Form)
@@ -212,18 +212,21 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                     value={newFieldLabel}
                     onChange={(e) => setNewFieldLabel(e.target.value)}
                     placeholder="Field Label (e.g., Application Slip No)"
-                    className="flex-1 min-w-[150px] rounded-xl border border-zinc-200 bg-white p-2 text-xs outline-none dark:border-zinc-750 dark:bg-zinc-900 dark:text-white"
+                    className="flex-1 min-w-[150px] rounded-md border border-zinc-200 bg-white p-2 text-xs outline-none dark:border-zinc-750 dark:bg-zinc-900 dark:text-white"
                   />
-                  <select
-                    value={newFieldType}
-                    onChange={(e) => setNewFieldType(e.target.value)}
-                    className="rounded-xl border border-zinc-200 bg-white p-2 text-xs outline-none dark:border-zinc-750 dark:bg-zinc-900 dark:text-white font-medium"
-                  >
-                    <option value="text">Text</option>
-                    <option value="number">Number</option>
-                    <option value="date">Date</option>
-                    <option value="textarea">Textarea</option>
-                  </select>
+                  <div className="w-full sm:w-36">
+                    <Select value={newFieldType} onValueChange={setNewFieldType}>
+                      <SelectTrigger className="h-9 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="text">Text</SelectItem>
+                        <SelectItem value="number">Number</SelectItem>
+                        <SelectItem value="date">Date</SelectItem>
+                        <SelectItem value="textarea">Textarea</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <label className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer font-medium">
                     <input
                       type="checkbox"
@@ -236,7 +239,7 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                   <button
                     type="button"
                     onClick={addCustomField}
-                    className="rounded-xl bg-zinc-900 px-3 py-2 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 transition"
+                    className="rounded-md bg-zinc-900 px-3 py-2 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 transition"
                   >
                     + Add Field
                   </button>
@@ -276,14 +279,14 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-full sm:w-auto rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-750 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 transition"
+                  className="w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-750 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Save Service
@@ -296,3 +299,4 @@ export function CreateServiceModal({ categories }: { categories: Category[] }) {
     </>
   );
 }
+

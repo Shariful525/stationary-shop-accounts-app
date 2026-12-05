@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useActionState, useState } from "react";
 import { loginAction, AuthActionResult } from "@/actions/auth-actions";
@@ -26,7 +26,7 @@ export function LoginForm() {
     <div className="w-full max-w-md space-y-6">
 
       {state?.error && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 animate-in fade-in">
+        <div className="flex items-center gap-2.5 rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 animate-in fade-in">
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
           <span>{state.error}</span>
         </div>
@@ -46,7 +46,7 @@ export function LoginForm() {
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               placeholder="name@stationary.com"
-              className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-xs sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-md border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-xs sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-1 focus:ring-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
         </div>
@@ -66,7 +66,7 @@ export function LoginForm() {
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-xs sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-md border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-xs sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-1 focus:ring-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
         </div>
@@ -74,7 +74,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 px-4 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white disabled:opacity-70"
+          className="group flex w-full items-center justify-center gap-2 rounded-md bg-zinc-900 py-3 px-4 text-xs sm:text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white disabled:opacity-70"
         >
           {isPending ? (
             <>
@@ -92,3 +92,4 @@ export function LoginForm() {
     </div>
   );
 }
+

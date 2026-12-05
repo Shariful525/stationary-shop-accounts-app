@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -113,9 +113,9 @@ export function ExpensesTableClient({
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
+    <div className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
       {/* Search & Filter Header Bar */}
-      <div className="p-4 border-b border-zinc-150 dark:border-zinc-850 space-y-3">
+      <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
@@ -133,8 +133,8 @@ export function ExpensesTableClient({
           </div>
 
           {/* Filter Dropdowns with Radix UI */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="w-48">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="w-full sm:w-52">
               <Select
                 value={categoryFilter}
                 onValueChange={(val) => {
@@ -159,7 +159,7 @@ export function ExpensesTableClient({
               </Select>
             </div>
 
-            <div className="w-36">
+            <div className="w-full sm:w-40">
               <Select
                 value={dateFilter}
                 onValueChange={(val) => {
@@ -183,7 +183,7 @@ export function ExpensesTableClient({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
                 title="Reset Filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -207,20 +207,20 @@ export function ExpensesTableClient({
       </div>
 
       {/* Expenses Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-600 uppercase text-[10px] tracking-wider dark:bg-slate-800/50 dark:border-slate-800 dark:text-slate-400">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[920px] text-left text-sm">
+          <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
             <tr>
-              <th className="py-3 px-4">Voucher / Date</th>
-              <th className="py-3 px-4">Title & Description</th>
-              <th className="py-3 px-4">Category</th>
-              <th className="py-3 px-4">Paid From</th>
-              <th className="py-3 px-4 text-right">Amount</th>
-              <th className="py-3 px-4 text-right">Recorded By</th>
-              <th className="py-3 px-4 text-center">Action</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Voucher / Date</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Title & Description</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Category</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Paid From</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Amount</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Recorded By</th>
+              <th className="h-11 px-4 align-middle text-center font-semibold text-xs tracking-wide whitespace-nowrap">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {paginatedExpenses.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center">
@@ -245,7 +245,7 @@ export function ExpensesTableClient({
                   key={exp.id}
                   className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
                 >
-                  <td className="py-3.5 px-4">
+                  <td className="px-4 py-3 align-middle">
                     <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                       {exp.expenseNumber}
                     </div>
@@ -254,7 +254,7 @@ export function ExpensesTableClient({
                     </div>
                   </td>
 
-                  <td className="py-3.5 px-4 max-w-xs">
+                  <td className="px-4 py-3 align-middle max-w-xs">
                     <div className="font-semibold text-slate-900 dark:text-white">
                       {exp.title}
                     </div>
@@ -265,28 +265,28 @@ export function ExpensesTableClient({
                     )}
                   </td>
 
-                  <td className="py-3.5 px-4">
+                  <td className="px-4 py-3 align-middle">
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {exp.category.name}
                     </span>
                   </td>
 
-                  <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">
+                  <td className="px-4 py-3 align-middle text-slate-700 dark:text-slate-300">
                     <div>{exp.account?.name || "Shop Cash Drawer"}</div>
                     <div className="text-[10px] text-slate-400 uppercase font-mono">
                       CASH
                     </div>
                   </td>
 
-                  <td className="py-3.5 px-4 text-right font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap font-mono">
+                  <td className="px-4 py-3 align-middle text-right font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap font-mono">
                     -{formatCurrency(exp.amount)}
                   </td>
 
-                  <td className="py-3.5 px-4 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle text-right text-slate-600 dark:text-slate-300 whitespace-nowrap">
                     {exp.createdBy.name}
                   </td>
 
-                  <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle text-center whitespace-nowrap">
                     <DeleteExpenseButton
                       expenseId={exp.id}
                       expenseNumber={exp.expenseNumber}
@@ -315,3 +315,4 @@ export function ExpensesTableClient({
     </div>
   );
 }
+

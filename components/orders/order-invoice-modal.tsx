@@ -39,10 +39,28 @@ export interface OrderInvoiceData {
 interface OrderInvoiceModalProps {
   order: OrderInvoiceData;
   triggerButton?: React.ReactNode;
+  /** Controlled open state. Leave undefined for the default internal state. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Hide the built-in trigger when the parent controls the modal. */
+  hideTrigger?: boolean;
 }
 
-export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function OrderInvoiceModal({
+  order,
+  triggerButton,
+  open,
+  onOpenChange,
+  hideTrigger = false,
+}: OrderInvoiceModalProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+
+  const setIsOpen = (next: boolean) => {
+    if (!isControlled) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
 
   const isFullyPaid = order.dueAmount <= 0 || order.paymentStatus === PaymentStatus.PAID;
 
@@ -52,23 +70,27 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
 
   return (
     <>
-      {triggerButton ? (
-        <span onClick={() => setIsOpen(true)}>{triggerButton}</span>
-      ) : (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-emerald-600 dark:hover:bg-slate-800 dark:hover:text-emerald-400 transition"
-          title="Print Invoice / Cash Memo"
-        >
-          <Receipt className="h-4 w-4" />
-        </button>
-      )}
+      {!hideTrigger &&
+        (triggerButton ? (
+          <span onClick={() => setIsOpen(true)} className="cursor-pointer">
+            {triggerButton}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-emerald-600 dark:hover:bg-zinc-800 dark:hover:text-emerald-400 transition"
+            title="Print Invoice / Cash Memo"
+          >
+            <Receipt className="h-4 w-4" />
+          </button>
+        ))}
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in overflow-y-auto">
           {/* Action Bar (hidden in print) */}
           <div className="w-full max-w-2xl bg-transparent my-6 flex flex-col items-center">
-            <div className="w-full flex items-center justify-between bg-slate-900 text-white px-5 py-3 rounded-t-2xl shadow-xl print:hidden">
+            <div className="w-full flex items-center justify-between bg-slate-900 text-white px-5 py-3 rounded-t-2xl print:hidden">
               <div className="flex items-center gap-2">
                 <Receipt className="h-5 w-5 text-emerald-400" />
                 <span className="font-bold text-sm">Citizen Service Invoice & Cash Memo</span>
@@ -77,7 +99,7 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition shadow"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
                 >
                   <Printer className="h-4 w-4" />
                   <span>Print Receipt</span>
@@ -85,7 +107,7 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -95,7 +117,7 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
             {/* Printable Document Sheet */}
             <div
               id="printable-invoice"
-              className="w-full bg-white text-slate-900 p-8 shadow-2xl print:shadow-none print:m-0 print:p-6 print:w-full border-x border-b border-slate-200 rounded-b-2xl print:rounded-none"
+              className="w-full bg-white text-slate-900 p-8 print:shadow-none print:m-0 print:p-6 print:w-full border-x border-b border-slate-200 rounded-b-2xl print:rounded-none"
             >
               {/* Header */}
               <div className="text-center border-b-2 border-slate-800 pb-4">
@@ -156,7 +178,7 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
 
               {/* Citizen Details Box (if any dynamic fields) */}
               {order.customValues && order.customValues.length > 0 && (
-                <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
+                <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-2.5 text-xs">
                   <span className="font-bold text-[10px] uppercase text-slate-600 block mb-1">
                     Application Information Captured:
                   </span>
@@ -172,7 +194,7 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
               )}
 
               {/* Service & Items Table */}
-              <div className="mt-4 overflow-hidden rounded-lg border border-slate-300">
+              <div className="mt-4 overflow-hidden rounded-md border border-slate-300">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-100 border-b border-slate-300 text-[11px] uppercase font-bold text-slate-700">
                     <tr>
@@ -216,12 +238,12 @@ export function OrderInvoiceModal({ order, triggerButton }: OrderInvoiceModalPro
                 {/* Stamp */}
                 <div className="pt-2">
                   {isFullyPaid ? (
-                    <div className="inline-flex items-center gap-1.5 border-2 border-emerald-600 text-emerald-700 px-4 py-1.5 rounded-lg font-black text-sm uppercase tracking-wider rotate-[-2deg]">
+                    <div className="inline-flex items-center gap-1.5 border-2 border-emerald-600 text-emerald-700 px-4 py-1.5 rounded-md font-black text-sm uppercase tracking-wider rotate-[-2deg]">
                       <CheckCircle2 className="h-5 w-5" />
                       <span>PAID IN FULL</span>
                     </div>
                   ) : (
-                    <div className="inline-flex items-center gap-1.5 border-2 border-rose-600 text-rose-700 px-4 py-1.5 rounded-lg font-black text-sm uppercase tracking-wider rotate-[-2deg]">
+                    <div className="inline-flex items-center gap-1.5 border-2 border-rose-600 text-rose-700 px-4 py-1.5 rounded-md font-black text-sm uppercase tracking-wider rotate-[-2deg]">
                       <AlertCircle className="h-5 w-5" />
                       <span>DUE: {formatCurrency(order.dueAmount)}</span>
                     </div>

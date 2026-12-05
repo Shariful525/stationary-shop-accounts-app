@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Camera, X, Loader2, User, Upload } from "lucide-react";
+import { Camera, X, Loader2, User } from "lucide-react";
 
 interface ImageUploadProps {
   label?: string;
@@ -68,8 +68,8 @@ export function ImageUpload({
       } else {
         setError(data.error || "Failed to upload image.");
       }
-    } catch (err: any) {
-      console.error("Upload error:", err);
+    } catch (error) {
+      console.error("Upload error:", error);
       setError("Network error while uploading photo.");
     } finally {
       setIsUploading(false);
@@ -101,10 +101,10 @@ export function ImageUpload({
       <input type="hidden" name={urlFieldName} value={previewUrl || ""} />
       <input type="hidden" name={keyFieldName} value={fileKey || ""} />
 
-      <div className="flex items-center gap-3.5 p-2 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800">
+      <div className="flex items-center gap-3.5 p-2 rounded-md bg-zinc-50/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
         {/* Modern Circular Avatar Preview */}
         <div className="relative group shrink-0">
-          <div className="flex h-13 w-13 items-center justify-center rounded-full ring-2 ring-zinc-200 dark:ring-zinc-700 bg-linear-to-tr from-zinc-200 to-zinc-100 dark:from-zinc-800 dark:to-zinc-700 overflow-hidden shadow-xs">
+          <div className="flex h-13 w-13 items-center justify-center rounded-full ring-2 ring-zinc-200 dark:ring-zinc-700 bg-linear-to-tr from-zinc-200 to-zinc-100 dark:from-zinc-800 dark:to-zinc-700 overflow-hidden">
             {previewUrl ? (
               <img
                 src={previewUrl}
@@ -128,7 +128,7 @@ export function ImageUpload({
             <button
               type="button"
               onClick={handleRemove}
-              className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-600 text-white shadow-xs hover:bg-rose-700 active:scale-90 transition"
+              className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-600 text-white hover:bg-rose-700 active:scale-90 transition"
               title="Remove photo"
             >
               <X className="h-2.5 w-2.5" />
@@ -143,7 +143,7 @@ export function ImageUpload({
               type="button"
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 shadow-2xs hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750 active:scale-95 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 active:scale-95 disabled:opacity-50 transition"
             >
               <Camera className="h-3 w-3 text-zinc-500 dark:text-zinc-400" />
               <span>{previewUrl ? "Change Photo" : "Upload Photo"}</span>

@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { requireAuth } from "@/lib/auth/rbac";
 import prisma from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
@@ -83,7 +83,7 @@ export default async function LedgerPage({
       {/* Account Balance & Totals Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Cash in Drawer Card */}
-        <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-600 to-indigo-700 p-5 text-white shadow-md">
+        <div className="rounded-md border border-blue-200 bg-gradient-to-br from-blue-600 to-indigo-700 p-5 text-white">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-blue-100">
               Cash in Drawer
@@ -99,7 +99,7 @@ export default async function LedgerPage({
         </div>
 
         {/* Total Withdrawals */}
-        <div className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-md border border-orange-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
               Total Withdrawals
@@ -115,7 +115,7 @@ export default async function LedgerPage({
         </div>
 
         {/* Total Shop Expenses */}
-        <div className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-md border border-rose-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
               Operational Expenses
@@ -131,7 +131,7 @@ export default async function LedgerPage({
         </div>
 
         {/* Total Capital Deposits */}
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-md border border-emerald-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               Capital Injections
@@ -152,3 +152,4 @@ export default async function LedgerPage({
     </div>
   );
 }
+

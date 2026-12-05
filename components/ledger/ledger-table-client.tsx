@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -101,9 +101,9 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
+    <div className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
       {/* Search & Filter Header Bar */}
-      <div className="p-4 border-b border-zinc-150 dark:border-zinc-850 space-y-3">
+      <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
@@ -121,8 +121,8 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
           </div>
 
           {/* Filter Dropdowns with Radix UI */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="w-52">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="w-full sm:w-56">
               <Select
                 value={typeFilter}
                 onValueChange={(val) => {
@@ -148,7 +148,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
               </Select>
             </div>
 
-            <div className="w-40">
+            <div className="w-full sm:w-44">
               <Select
                 value={directionFilter}
                 onValueChange={(val) => {
@@ -171,7 +171,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
                 title="Reset Filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -195,20 +195,20 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
       </div>
 
       {/* Ledger Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-600 uppercase text-[10px] tracking-wider dark:bg-slate-800/50 dark:border-slate-800 dark:text-slate-400">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[920px] text-left text-sm">
+          <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
             <tr>
-              <th className="py-3 px-4">Entry / Timestamp</th>
-              <th className="py-3 px-4">Account</th>
-              <th className="py-3 px-4">Transaction Type</th>
-              <th className="py-3 px-4">Details / Audit Note</th>
-              <th className="py-3 px-4 text-right">Amount</th>
-              <th className="py-3 px-4 text-right">Balance After</th>
-              <th className="py-3 px-4 text-right">Operator</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Entry / Timestamp</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Account</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Transaction Type</th>
+              <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Details / Audit Note</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Amount</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Balance After</th>
+              <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Operator</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {paginatedEntries.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center">
@@ -235,7 +235,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                     key={entry.id}
                     className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
                   >
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                         {entry.entryNumber}
                       </div>
@@ -244,11 +244,11 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3 align-middle font-medium text-slate-700 dark:text-slate-300">
                       {entry.account.name}
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <span
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           entry.type === LedgerEntryType.INCOME
@@ -271,7 +271,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 max-w-xs">
+                    <td className="px-4 py-3 align-middle max-w-xs">
                       <p className="truncate text-slate-800 dark:text-slate-200 font-medium">
                         {entry.note}
                       </p>
@@ -280,7 +280,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-bold text-xs whitespace-nowrap font-mono">
+                    <td className="px-4 py-3 align-middle text-right font-bold text-xs whitespace-nowrap font-mono">
                       <span
                         className={
                           isInflow
@@ -293,7 +293,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="px-4 py-3 align-middle text-right whitespace-nowrap">
                       <div className="font-semibold text-slate-900 dark:text-white font-mono">
                         {formatCurrency(entry.balanceAfter)}
                       </div>
@@ -302,7 +302,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3 align-middle text-right whitespace-nowrap text-slate-600 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium dark:bg-slate-800">
                         <ShieldCheck className="h-3 w-3 text-blue-500" />
                         {entry.performedBy.name}
@@ -329,3 +329,4 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
     </div>
   );
 }
+

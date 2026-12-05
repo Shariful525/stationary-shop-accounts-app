@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Link from "next/link";
 import { formatCurrency } from "@/lib/utils";
 import { CustomerCardActions } from "@/components/customers/customer-card-actions";
-import { CollectDueModal } from "@/components/customers/collect-due-modal";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { AuthUser } from "@/lib/auth/session";
 import { Input } from "@/components/ui/input";
@@ -14,9 +14,9 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Search, Filter, RotateCcw, Users, Phone, CreditCard, Sparkles, AlertCircle } from "lucide-react";
+import { Search, Filter, RotateCcw, Users, Phone, Sparkles } from "lucide-react";
 
-interface CustomerItem {
+export interface CustomerItem {
   id: string;
   name: string;
   phone: string;
@@ -25,6 +25,13 @@ interface CustomerItem {
   birthRegNumber: string | null;
   profilePhotoUrl?: string | null;
   profilePhotoKey?: string | null;
+  address?: {
+    street?: string | null;
+    upazila?: string | null;
+    district?: string | null;
+    postalCode?: string | null;
+  } | null;
+  notes: string | null;
   currentDue: number;
   advanceBalance: number;
   createdAt: Date;
@@ -93,7 +100,7 @@ export function CustomersDirectoryClient({
   return (
     <div className="space-y-4">
       {/* Search & Filter Header Bar with Radix UI Controls */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 space-y-3">
+      <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Input using Radix/Tailwind Input */}
           <div className="relative flex-1">
@@ -111,8 +118,8 @@ export function CustomersDirectoryClient({
           </div>
 
           {/* Radix UI Dropdown for Filter */}
-          <div className="flex items-center gap-2">
-            <div className="w-48">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="w-full sm:w-56">
               <Select
                 value={balanceFilter}
                 onValueChange={(val) => {
@@ -139,7 +146,7 @@ export function CustomersDirectoryClient({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 transition"
                 title="Reset Filters"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -150,7 +157,7 @@ export function CustomersDirectoryClient({
         </div>
 
         {/* Live Filter Indicator */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-zinc-850">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-zinc-800">
           <span>
             Found <span className="font-bold text-zinc-900 dark:text-zinc-100">{filteredCustomers.length}</span> citizen client(s)
           </span>
@@ -163,7 +170,7 @@ export function CustomersDirectoryClient({
       </div>
 
       {/* Customer Directory Table */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
+      <div className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden">
         {paginatedCustomers.length === 0 ? (
           <div className="p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-2">
@@ -181,42 +188,45 @@ export function CustomersDirectoryClient({
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs whitespace-nowrap min-w-[760px]">
-              <thead className="bg-zinc-50/75 border-b border-zinc-150 text-zinc-500 uppercase text-[10px] font-bold tracking-wider dark:bg-zinc-900/40 dark:border-zinc-800 dark:text-zinc-400">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[860px] text-left text-sm whitespace-nowrap">
+              <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-600 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300">
                 <tr>
-                  <th className="py-3.5 px-4 font-semibold">Customer</th>
-                  <th className="py-3.5 px-4 font-semibold">Contact & Identifiers</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Services</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Advance Balance</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Outstanding Due</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
+                  <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Customer</th>
+                  <th className="h-11 px-4 align-middle font-semibold text-xs tracking-wide whitespace-nowrap">Contact & Identifiers</th>
+                  <th className="h-11 px-4 align-middle text-center font-semibold text-xs tracking-wide whitespace-nowrap">Services</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Advance Balance</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Outstanding Due</th>
+                  <th className="h-11 px-4 align-middle text-right font-semibold text-xs tracking-wide whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-150 dark:divide-zinc-850">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {paginatedCustomers.map((c) => (
                   <tr
                     key={c.id}
                     className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
                   >
                     {/* Customer Name & Initial / Profile Photo */}
-                    <td className="py-3 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <div className="flex items-center gap-3">
                         {c.profilePhotoUrl ? (
                           <img
                             src={c.profilePhotoUrl}
                             alt={c.name}
-                            className="h-9 w-9 shrink-0 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700 shadow-xs"
+                            className="h-9 w-9 shrink-0 rounded-md object-cover border border-zinc-200 dark:border-zinc-700"
                           />
                         ) : (
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-900 font-bold border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100 text-xs font-mono">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-900 font-bold border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100 text-xs font-mono">
                             {c.name.charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div className="min-w-0">
-                          <span className="font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+                          <Link
+                            href={`/customers/${c.id}`}
+                            className="font-bold text-zinc-900 dark:text-zinc-100 block truncate hover:underline"
+                          >
                             {c.name}
-                          </span>
+                          </Link>
                           {c.email && (
                             <span className="text-[11px] text-zinc-400 block truncate">
                               {c.email}
@@ -227,7 +237,7 @@ export function CustomersDirectoryClient({
                     </td>
 
                     {/* Phone & NID/BRIS Identifiers */}
-                    <td className="py-3 px-4">
+                    <td className="px-4 py-3 align-middle">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-700 dark:text-zinc-300">
                           <Phone className="h-3 w-3 text-zinc-400 shrink-0" />
@@ -249,14 +259,14 @@ export function CustomersDirectoryClient({
                     </td>
 
                     {/* Service Orders Count */}
-                    <td className="py-3 px-4 text-center">
+                    <td className="px-4 py-3 align-middle text-center">
                       <span className="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:bg-zinc-850 dark:text-zinc-300">
                         {c._count.serviceOrders} orders
                       </span>
                     </td>
 
                     {/* Advance Balance */}
-                    <td className="py-3 px-4 text-right">
+                    <td className="px-4 py-3 align-middle text-right">
                       {c.advanceBalance > 0 ? (
                         <span className="inline-flex items-center gap-1 font-mono font-bold text-emerald-600 dark:text-emerald-400">
                           <Sparkles className="h-3 w-3" />
@@ -268,7 +278,7 @@ export function CustomersDirectoryClient({
                     </td>
 
                     {/* Outstanding Due */}
-                    <td className="py-3 px-4 text-right">
+                    <td className="px-4 py-3 align-middle text-right">
                       {c.currentDue > 0 ? (
                         <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
                           {formatCurrency(c.currentDue)}
@@ -279,10 +289,9 @@ export function CustomersDirectoryClient({
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <CollectDueModal customer={c as any} />
-                        <CustomerCardActions customer={c as any} user={user} />
+                    <td className="px-4 py-3 align-middle text-right">
+                      <div className="flex items-center justify-end">
+                        <CustomerCardActions customer={c} user={user} />
                       </div>
                     </td>
                   </tr>
@@ -292,23 +301,21 @@ export function CustomersDirectoryClient({
           </div>
         )}
 
-        {/* Table Pagination */}
         {totalItems > 0 && (
-          <div className="border-t border-zinc-150 dark:border-zinc-850 p-3 sm:p-4">
-            <PaginationBar
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              pageSize={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setCurrentPage(1);
-              }}
-            />
-          </div>
+          <PaginationBar
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+          />
         )}
       </div>
     </div>
   );
 }
+

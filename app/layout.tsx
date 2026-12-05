@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Nunito, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { AppSettingsProvider } from "@/components/providers/app-settings-provider";
+import { AppSettingsRuntimeSync } from "@/components/providers/app-settings-runtime-sync";
+import { getAppSettings } from "@/lib/app-settings";
+import { setRuntimeFormatConfig } from "@/lib/utils";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -13,17 +18,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "SmartStationery — Modern Accounts & Citizen Hub",
-  description: "Next-generation accounting and online citizen service management platform",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getAppSettings();
+  return {
+    title: `${settings.shopName} — Accounts & Services`,
+    description: "Modern accounting and citizen service management platform",
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getAppSettings();
+  setRuntimeFormatConfig({
+    currencyCode: settings.currencyCode,
+    currencySymbol: settings.currencySymbol,
+    locale: "en-US",
+    timezone: settings.timezone,
+  });
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -41,8 +57,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-950">
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-950">
+        <AppSettingsProvider value={settings}>
+          <AppSettingsRuntimeSync />
+          <ThemeProvider>{children}</ThemeProvider>
+        </AppSettingsProvider>
       </body>
     </html>
   );

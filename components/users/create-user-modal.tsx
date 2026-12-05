@@ -16,15 +16,11 @@ import {
   Loader2,
   ShieldCheck,
   Search,
-  CheckCheck,
-  RotateCcw,
   Sparkles,
   Lock,
   User,
   Phone,
   Mail,
-  KeyRound,
-  Shield,
   UserCog,
 } from "lucide-react";
 import { ImageUpload } from "@/components/ui/image-upload";
@@ -150,28 +146,32 @@ export function CreateUserModal() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition cursor-pointer"
+        className="inline-flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition cursor-pointer"
       >
         <UserPlus className="h-4 w-4" />
         <span>Add Staff Member</span>
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-3 sm:p-6 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto text-left" dir="ltr">
-          {/* Horizontally expansive modal container */}
-          <div className="w-full max-w-5xl rounded-3xl border border-zinc-200/90 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-925 my-auto max-h-[92vh] flex flex-col overflow-hidden text-left" dir="ltr">
-            
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200 text-left"
+          dir="ltr"
+        >
+          <div
+            className="my-auto flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-md border border-zinc-200 bg-white text-left dark:border-zinc-800 dark:bg-zinc-950"
+            dir="ltr"
+          >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-zinc-150 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60 backdrop-blur-xs shrink-0">
+            <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-zinc-900 to-zinc-750 text-white dark:from-zinc-100 dark:to-zinc-300 dark:text-zinc-950 shadow-md">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950">
                   <UserPlus className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50 leading-tight">
+                  <h3 className="text-base font-bold leading-tight text-zinc-900 dark:text-zinc-50">
                     Add Team Operator
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                     Configure operator profile, credentials, and granular permission rights
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export function CreateUserModal() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -188,20 +188,23 @@ export function CreateUserModal() {
             </div>
 
             {state?.error && (
-              <div className="mx-6 mt-4 flex items-start gap-2.5 rounded-2xl bg-rose-50 p-3.5 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200 shrink-0">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                <span>{state.error}</span>
+              <div className="mx-6 mt-4 flex shrink-0 items-start gap-2.5 rounded-md border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <span className="min-w-0 break-words">{state.error}</span>
               </div>
             )}
 
             {/* Modal Form with Horizontal Multi-Column Layout */}
-            <form action={formAction} className="flex-1 overflow-y-auto p-6 flex flex-col text-left" dir="ltr">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start text-left">
-                
+            <form
+              action={formAction}
+              className="flex flex-1 flex-col overflow-y-auto p-6 text-left"
+              dir="ltr"
+            >
+              <div className="grid grid-cols-1 items-start gap-6 text-left lg:grid-cols-12">
                 {/* Left Column: Profile & Credentials (5 Cols) */}
-                <div className="lg:col-span-5 space-y-4">
-                  <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-4.5 dark:border-zinc-800 dark:bg-zinc-950/40 space-y-4">
-                    <div className="flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800 pb-3">
+                <div className="space-y-4 lg:col-span-5">
+                  <div className="space-y-4 rounded-md border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+                    <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
                       <div className="flex items-center gap-2">
                         <UserCog className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
                         <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
@@ -221,11 +224,11 @@ export function CreateUserModal() {
 
                     {/* Full Name */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-750 dark:text-zinc-250 mb-1.5">
+                      <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                         Full Name <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 pointer-events-none" />
+                        <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                         <Input
                           type="text"
                           name="name"
@@ -233,65 +236,65 @@ export function CreateUserModal() {
                           value={userName}
                           onChange={(e) => setUserName(e.target.value)}
                           placeholder="e.g. Tariqul Islam"
-                          className="pl-9.5 h-9.5 text-xs"
+                          className="h-9 pl-9 text-xs"
                         />
                       </div>
                     </div>
 
                     {/* Email */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-750 dark:text-zinc-250 mb-1.5">
+                      <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                         Email Address (Login ID) <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 pointer-events-none" />
+                        <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                         <Input
                           type="email"
                           name="email"
                           required
                           placeholder="operator@smartstationery.com"
-                          className="pl-9.5 h-9.5 text-xs"
+                          className="h-9 pl-9 text-xs"
                         />
                       </div>
                     </div>
 
                     {/* Phone */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-750 dark:text-zinc-250 mb-1.5">
+                      <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                         Mobile Phone Number
                       </label>
                       <div className="relative">
-                        <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 pointer-events-none" />
+                        <Phone className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                         <Input
                           type="tel"
                           name="phone"
                           placeholder="017XXXXXXXX"
-                          className="pl-9.5 h-9.5 text-xs font-mono"
+                          className="h-9 pl-9 font-mono text-xs"
                         />
                       </div>
                     </div>
 
                     {/* Password */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-750 dark:text-zinc-250 mb-1.5">
+                      <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                         Account Password <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 pointer-events-none" />
+                        <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                         <Input
                           type="password"
                           name="password"
                           required
                           minLength={6}
                           placeholder="Minimum 6 characters"
-                          className="pl-9.5 h-9.5 text-xs"
+                          className="h-9 pl-9 text-xs"
                         />
                       </div>
                     </div>
 
                     {/* Assigned Role Tier with Radix Searchable Dropdown */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-750 dark:text-zinc-250 mb-1.5">
+                      <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                         Assigned Role Tier <span className="text-rose-500">*</span>
                       </label>
                       <input type="hidden" name="roleType" value={roleType} />
@@ -307,24 +310,23 @@ export function CreateUserModal() {
                 </div>
 
                 {/* Right Column: Granular Permissions Matrix (7 Cols) */}
-                <div className="lg:col-span-7 flex flex-col space-y-3">
-                  <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-4.5 dark:border-zinc-800 dark:bg-zinc-950/40 flex-1 flex flex-col space-y-3.5">
-                    
+                <div className="flex flex-col space-y-3 lg:col-span-7">
+                  <div className="flex flex-1 flex-col space-y-3.5 rounded-md border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
                     {/* Permissions Header & Actions */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-zinc-200/70 dark:border-zinc-800 pb-3">
+                    <div className="flex flex-col justify-between gap-2.5 border-b border-zinc-200 pb-3 dark:border-zinc-800 sm:flex-row sm:items-center">
                       <div>
                         <div className="flex items-center gap-2">
                           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                             Granular Access Rights
                           </h4>
-                          <span className="inline-flex items-center rounded-full bg-zinc-200/70 dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:text-zinc-300">
+                          <span className="inline-flex items-center rounded-full bg-zinc-200/70 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                             {isSuperAdmin
                               ? "Root Bypass"
                               : `${selectedPerms.size} / ${ALL_PERMISSIONS.length}`}
                           </span>
                         </div>
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                           {isSuperAdmin
                             ? "Super Administrator bypasses all permission restrictions"
                             : "Configure granted functional modules for this account"}
@@ -333,32 +335,32 @@ export function CreateUserModal() {
 
                       {/* Quick Preset Buttons */}
                       {!isSuperAdmin && (
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => applyPreset("STAFF")}
-                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 transition cursor-pointer"
+                            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             Staff Preset
                           </button>
                           <button
                             type="button"
                             onClick={() => applyPreset("ADMIN")}
-                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 transition cursor-pointer"
+                            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             Admin Preset
                           </button>
                           <button
                             type="button"
                             onClick={() => applyPreset("ALL")}
-                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 transition cursor-pointer"
+                            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             All
                           </button>
                           <button
                             type="button"
                             onClick={() => applyPreset("NONE")}
-                            className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-500 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 transition cursor-pointer"
+                            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-500 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             Clear
                           </button>
@@ -368,28 +370,30 @@ export function CreateUserModal() {
 
                     {isSuperAdmin ? (
                       /* Super Admin Unrestricted Banner */
-                      <div className="rounded-2xl border border-amber-300/80 bg-linear-to-br from-amber-50 to-orange-50/50 p-5 dark:border-amber-900/60 dark:from-amber-950/30 dark:to-orange-950/10 text-xs space-y-2 shadow-xs">
-                        <div className="flex items-center gap-2.5 font-bold text-amber-900 dark:text-amber-200 text-sm">
-                          <div className="p-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-300">
+                      <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-5 text-xs dark:border-amber-900/60 dark:bg-amber-950/30">
+                        <div className="flex items-center gap-2.5 text-sm font-bold text-amber-900 dark:text-amber-200">
+                          <div className="rounded-md bg-amber-100 p-1.5 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300">
                             <Sparkles className="h-4 w-4" />
                           </div>
                           <span>Super Administrator Access</span>
                         </div>
-                        <p className="text-xs text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
-                          This user tier automatically possesses complete system authority over services, customers, finances, cash registers, audit ledgers, and team members. Individual permission toggles are bypassed.
+                        <p className="text-xs text-wrap leading-relaxed text-amber-800 dark:text-amber-300">
+                          This user tier automatically possesses complete system authority over
+                          services, customers, finances, cash registers, audit ledgers, and team
+                          members. Individual permission toggles are bypassed.
                         </p>
                       </div>
                     ) : (
                       <>
                         {/* Permission Search Bar */}
                         <div className="relative">
-                          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 pointer-events-none" />
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                           <Input
                             type="text"
                             value={permSearch}
                             onChange={(e) => setPermSearch(e.target.value)}
                             placeholder="Filter permissions... (e.g. orders, delete, expenses, ledger)"
-                            className="pl-9 pr-8 text-xs h-9 bg-white dark:bg-zinc-900"
+                            className="h-9 bg-white pl-9 pr-8 text-xs dark:bg-zinc-900"
                           />
                           {permSearch && (
                             <button
@@ -403,7 +407,7 @@ export function CreateUserModal() {
                         </div>
 
                         {/* Scrollable Grouped Permissions List */}
-                        <div className="max-h-[430px] overflow-y-auto space-y-3 pr-1">
+                        <div className="max-h-[430px] space-y-3 overflow-y-auto pr-1">
                           {filteredGroups.length === 0 ? (
                             <div className="py-10 text-center text-xs text-zinc-400 dark:text-zinc-500">
                               No permissions match &ldquo;{permSearch}&rdquo;
@@ -418,10 +422,10 @@ export function CreateUserModal() {
                               return (
                                 <div
                                   key={group.name}
-                                  className="rounded-2xl border border-zinc-200/70 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 shadow-2xs"
+                                  className="rounded-md border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900"
                                 >
                                   {/* Group Header */}
-                                  <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-zinc-100 dark:border-zinc-800/80">
+                                  <div className="mb-2.5 flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
                                     <div>
                                       <h5 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                                         {group.name}
@@ -441,36 +445,36 @@ export function CreateUserModal() {
                                         }
                                         setSelectedPerms(next);
                                       }}
-                                      className="text-[10px] font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 px-2 py-0.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
+                                      className="rounded-md px-2 py-0.5 text-[10px] font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
                                     >
                                       {allGroupSelected ? "Deselect Group" : "Select Group"}
                                     </button>
                                   </div>
 
                                   {/* Group Permission Items */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     {group.permissions.map((p) => {
                                       const checked = selectedPerms.has(p.id);
                                       return (
                                         <label
                                           key={p.id}
-                                          className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-left cursor-pointer transition select-none ${
+                                          className={`flex cursor-pointer select-none items-start gap-2.5 rounded-md border p-2.5 text-left transition ${
                                             checked
-                                              ? "border-zinc-900/40 bg-zinc-900/[0.04] dark:border-zinc-500/50 dark:bg-white/[0.05] ring-1 ring-zinc-900/10 text-zinc-900 dark:text-zinc-100 shadow-2xs"
-                                              : "border-zinc-150 bg-white text-zinc-500 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-925 dark:text-zinc-400 dark:hover:border-zinc-700"
+                                              ? "border-zinc-900/40 bg-zinc-900/[0.04] text-zinc-900 ring-1 ring-zinc-900/10 dark:border-zinc-500/50 dark:bg-white/[0.05] dark:text-zinc-100"
+                                              : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700"
                                           }`}
                                         >
                                           <input
                                             type="checkbox"
                                             checked={checked}
                                             onChange={() => togglePermission(p.id)}
-                                            className="mt-0.5 h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:ring-zinc-400 cursor-pointer"
+                                            className="mt-0.5 h-3.5 w-3.5 cursor-pointer rounded border-zinc-300 text-zinc-900 focus:ring-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:ring-zinc-300"
                                           />
                                           <div className="min-w-0">
                                             <p className="text-xs font-semibold leading-tight">
                                               {p.label}
                                             </p>
-                                            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-tight mt-0.5 line-clamp-2">
+                                            <p className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-zinc-400 dark:text-zinc-500">
                                               {p.description}
                                             </p>
                                           </div>
@@ -490,23 +494,23 @@ export function CreateUserModal() {
               </div>
 
               {/* Modal Footer Controls */}
-              <div className="mt-6 pt-4 border-t border-zinc-150 dark:border-zinc-800 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 shrink-0">
-                <span className="text-[11px] text-zinc-400 dark:text-zinc-500 hidden sm:inline">
+              <div className="mt-6 flex shrink-0 flex-col-reverse items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800 sm:flex-row">
+                <span className="hidden text-[11px] text-zinc-400 dark:text-zinc-500 sm:inline">
                   Assigned permissions apply upon the member&apos;s initial system login.
                 </span>
 
-                <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="flex w-full items-center gap-2 sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 sm:flex-none rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-750 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 transition cursor-pointer"
+                    className="flex-1 rounded-md border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 sm:flex-none cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50 cursor-pointer"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 active:scale-95 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 sm:flex-none cursor-pointer"
                   >
                     {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Create Member</span>

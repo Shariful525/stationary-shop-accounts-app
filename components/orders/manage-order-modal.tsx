@@ -7,19 +7,17 @@ import {
   collectDuePaymentAction,
   deleteOrderAndRefundAction,
 } from "@/actions/order-actions";
+import { useAppSettings } from "@/components/providers/app-settings-provider";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import {
   OrderStatus,
   PaymentStatus,
-  Permission,
 } from "@prisma/client";
 import {
   Sliders,
   X,
   CheckCircle2,
-  Clock,
   Trash2,
-  Wallet,
   AlertCircle,
   Loader2,
   Check,
@@ -76,19 +74,36 @@ const WORKFLOW_STAGES = [
 
 export function ManageOrderModal({
   order,
-  user,
+  open,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   order: OrderData;
   user: AuthUser;
+  /** Controlled open state. Leave undefined for the default internal state. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Hide the built-in trigger when the parent controls the modal. */
+  hideTrigger?: boolean;
 }) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const { currencySymbol, currencyCode } = useAppSettings();
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+
+  const setIsOpen = (next: boolean) => {
+    if (!isControlled) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
   const [activeTab, setActiveTab] = useState<"workflow" | "due" | "delete">("workflow");
 
   // Workflow update state
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus>(order.status);
-  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<OrderStatus | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   // Financial state
   const [currentPaidAmount, setCurrentPaidAmount] = useState<number>(order.paidAmount);
@@ -105,18 +120,20 @@ export function ManageOrderModal({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleUpdateWorkflow = async (newStatus: OrderStatus) => {
-    setIsUpdatingStatus(true);
+    if (pendingStatus) return;
+    setPendingStatus(newStatus);
     setStatusMessage(null);
+    setStatusError(null);
 
     const res = await updateOrderStatusAction(order.id, newStatus);
-    setIsUpdatingStatus(false);
+    setPendingStatus(null);
 
     if (res.success) {
       setSelectedStatus(newStatus);
-      setStatusMessage(`Status updated to ${newStatus}`);
+      setStatusMessage(`Status updated to ${newStatus.replace(/_/g, " ")}`);
       router.refresh();
     } else {
-      setStatusMessage(res.error || "Failed to update status.");
+      setStatusError(res.error || "Failed to update status.");
     }
   };
 
@@ -168,22 +185,25 @@ export function ManageOrderModal({
 
   return (
     <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition active:scale-95"
-        title="Manage application workflow & status"
-      >
-        <Sliders className="h-3.5 w-3.5 text-zinc-500" />
-        <span>Manage</span>
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition active:scale-95"
+          title="Manage application workflow & status"
+        >
+          <Sliders className="h-3.5 w-3.5 text-zinc-500" />
+          <span>Manage</span>
+        </button>
+      )}
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-3 sm:p-4 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-2xl sm:rounded-3xl border border-zinc-200/90 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 my-auto max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="w-full max-w-xl rounded-md sm:rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 my-auto max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-zinc-150 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm font-extrabold text-sm">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-md bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-extrabold text-sm">
                   <FileCheck2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -200,7 +220,7 @@ export function ManageOrderModal({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -210,7 +230,7 @@ export function ManageOrderModal({
             {/* Modal Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
               {/* Financial Status Summary Banner */}
-              <div className="grid grid-cols-3 gap-2 p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/50 border border-zinc-200/80 dark:border-zinc-800 text-xs">
+              <div className="grid grid-cols-3 gap-2 p-3.5 rounded-md bg-zinc-50 dark:bg-zinc-950/50 border border-zinc-200 dark:border-zinc-800 text-xs">
                 <div>
                   <span className="text-[10px] text-zinc-400 uppercase font-bold block mb-0.5">Total Bill</span>
                   <span className="font-extrabold text-zinc-900 dark:text-white font-mono text-sm">
@@ -233,7 +253,7 @@ export function ManageOrderModal({
 
               {/* Dynamic Custom Fields Captured */}
               {order.customValues && order.customValues.length > 0 && (
-                <div className="rounded-2xl border border-zinc-200/90 bg-zinc-50/70 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/40">
+                <div className="rounded-md border border-zinc-200 bg-zinc-50/70 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/40">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 block mb-1.5">
                     Citizen Service Data:
                   </span>
@@ -299,29 +319,42 @@ export function ManageOrderModal({
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {WORKFLOW_STAGES.map((ws) => {
                       const isCurrent = selectedStatus === ws.status;
+                      const isPending = pendingStatus === ws.status;
                       return (
                         <button
                           key={ws.status}
                           type="button"
                           onClick={() => handleUpdateWorkflow(ws.status)}
-                          disabled={isUpdatingStatus}
-                          className={`flex items-center justify-between p-3 rounded-2xl border text-left text-xs font-bold transition active:scale-95 ${
+                          disabled={pendingStatus !== null}
+                          aria-busy={isPending}
+                          className={`flex items-center justify-between p-3 rounded-md border text-left text-xs font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 ${
                             isCurrent
-                              ? "border-zinc-900 bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-950 dark:border-white"
+                              ? "border-zinc-900 bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 dark:border-white"
                               : "border-zinc-200 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
                           }`}
                         >
                           <span>{ws.label}</span>
-                          {isCurrent && <Check className="h-4 w-4" />}
+                          {isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : isCurrent ? (
+                            <Check className="h-4 w-4" />
+                          ) : null}
                         </button>
                       );
                     })}
                   </div>
 
                   {statusMessage && (
-                    <div className="mt-2 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-200">
+                    <div className="mt-2 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-200">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                       <span>{statusMessage}</span>
+                    </div>
+                  )}
+
+                  {statusError && (
+                    <div className="mt-2 flex items-start gap-2 rounded-md bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
+                      <span>{statusError}</span>
                     </div>
                   )}
                 </div>
@@ -330,12 +363,12 @@ export function ManageOrderModal({
               {/* Tab 2: Collect Due Payment */}
               {activeTab === "due" && (
                 <form onSubmit={handleCollectDue} className="pt-2 space-y-4">
-                  <div className="p-3.5 rounded-2xl bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 text-xs border border-amber-200/80 dark:border-amber-900">
+                  <div className="p-3.5 rounded-md bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 text-xs border border-amber-200/80 dark:border-amber-900">
                     Customer currently owes <strong>{formatCurrency(currentDueAmount)}</strong> on this order. Enter counter cash received.
                   </div>
 
                   {dueError && (
-                    <div className="flex items-start gap-2.5 rounded-2xl bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
+                    <div className="flex items-start gap-2.5 rounded-md bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
                       <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
                       <span>{dueError}</span>
                     </div>
@@ -343,7 +376,7 @@ export function ManageOrderModal({
 
                   <div>
                     <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
-                      Amount Received (৳ BDT) *
+                      Amount Received ({currencySymbol} {currencyCode}) *
                     </label>
                     <input
                       type="number"
@@ -353,7 +386,7 @@ export function ManageOrderModal({
                       required
                       value={duePayAmount}
                       onChange={(e) => setDuePayAmount(parseFloat(e.target.value) || 0)}
-                      className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 sm:p-3 text-base font-extrabold font-mono outline-none focus:border-zinc-900 dark:border-zinc-750 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 transition"
+                      className="w-full rounded-md border border-zinc-200 bg-white p-2.5 sm:p-3 text-base font-extrabold font-mono outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-400 transition"
                     />
                   </div>
 
@@ -361,14 +394,14 @@ export function ManageOrderModal({
                     <button
                       type="button"
                       onClick={() => setActiveTab("workflow")}
-                      className="w-full sm:w-auto rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-750 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 transition"
+                      className="w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isCollectingDue}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-95 transition disabled:opacity-50"
                     >
                       {isCollectingDue && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Collect ৳{duePayAmount}
@@ -380,7 +413,7 @@ export function ManageOrderModal({
               {/* Tab 3: Cancel Order & Refund Customer */}
               {activeTab === "delete" && (
                 <div className="pt-2 space-y-4">
-                  <div className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200 text-xs space-y-2">
+                  <div className="p-4 rounded-md border border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200 text-xs space-y-2">
                     <h4 className="font-extrabold flex items-center gap-1.5 text-sm text-rose-700 dark:text-rose-300">
                       <Trash2 className="h-4 w-4" />
                       Cancel Order & Customer Refund Policy
@@ -401,7 +434,7 @@ export function ManageOrderModal({
                   </div>
 
                   {deleteError && (
-                    <div className="flex items-start gap-2.5 rounded-2xl bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
+                    <div className="flex items-start gap-2.5 rounded-md bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-200">
                       <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
                       <span>{deleteError}</span>
                     </div>
@@ -411,7 +444,7 @@ export function ManageOrderModal({
                     <button
                       type="button"
                       onClick={() => setActiveTab("workflow")}
-                      className="w-full sm:w-auto rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-750 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 transition"
+                      className="w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition"
                     >
                       Back
                     </button>
@@ -419,7 +452,7 @@ export function ManageOrderModal({
                       type="button"
                       onClick={handleDeleteAndRefund}
                       disabled={isDeleting}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 active:scale-95 transition disabled:opacity-50"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-700 active:scale-95 transition disabled:opacity-50"
                     >
                       {isDeleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Confirm Refund & Delete
