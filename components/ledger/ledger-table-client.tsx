@@ -139,6 +139,7 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                 <SelectContent>
                   <SelectItem value="ALL">All Transaction Types</SelectItem>
                   <SelectItem value={LedgerEntryType.INCOME}>Income (Service Inflows)</SelectItem>
+                  <SelectItem value={LedgerEntryType.GOVT_FEE}>Govt Fee (Held for Office)</SelectItem>
                   <SelectItem value={LedgerEntryType.EXPENSE}>Expense (Shop Outflows)</SelectItem>
                   <SelectItem value={LedgerEntryType.DEPOSIT}>Deposit (Capital Floats)</SelectItem>
                   <SelectItem value={LedgerEntryType.WITHDRAWAL}>Withdrawal (Cash Pulls)</SelectItem>
@@ -253,6 +254,8 @@ export function LedgerTableClient({ ledgerEntries }: LedgerTableClientProps) {
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           entry.type === LedgerEntryType.INCOME
                             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            : entry.type === LedgerEntryType.GOVT_FEE
+                            ? "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
                             : entry.type === LedgerEntryType.EXPENSE
                             ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
                             : entry.type === LedgerEntryType.DEPOSIT

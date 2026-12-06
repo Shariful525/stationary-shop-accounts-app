@@ -148,6 +148,7 @@ enum AccountType {
 
 enum LedgerEntryType {
   INCOME     // Inflow from service rendered or customer due cleared
+  GOVT_FEE   // Government fee collected on behalf of an office (pass-through liability, not income)
   EXPENSE    // Outflow for shop expense (rent, electricity, printing papers)
   DEPOSIT    // Manual capital / cash injection by Super Admin
   WITHDRAWAL // Manual cash withdrawal / profit taking by Super Admin
@@ -162,6 +163,7 @@ enum LedgerDirection {
 
 enum LedgerSource {
   SERVICE_SALE
+  GOVT_FEE_COLLECTION
   EXPENSE_PAYMENT
   CUSTOMER_DUE_PAYMENT
   MANUAL_DEPOSIT
@@ -297,10 +299,10 @@ model ServiceOrder {
 
   // Financial Breakdown
   baseCharge     Float              // Snapshot of service charge at order time
-  govtFee        Float              @default(0)
+  govtFee        Float              @default(0) // Pass-through govt challan: collected for an office, never shop income
   extraFee       Float              @default(0) // Urgent fees, laminating, paper upgrade
   discount       Float              @default(0)
-  totalAmount    Float              // (baseCharge + govtFee + extraFee) - discount
+  totalAmount    Float              // (baseCharge + extraFee - discount) + govtFee (govt fee never discounted)
   paidAmount     Float              @default(0)
   dueAmount      Float              @default(0)
   

@@ -1,12 +1,13 @@
 ﻿import React from "react";
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
-import { TrendingUp, Receipt, Users, ArrowUpRight } from "lucide-react";
+import { TrendingUp, Receipt, Users, ArrowUpRight, Landmark } from "lucide-react";
 
 interface KpiStats {
   cashDrawerBalance?: number;
   totalExpenses: number;
   totalWithdrawals: number;
   totalRevenue: number;
+  govtFeeHeld?: number;
   activeCustomers: number;
   todayExpenses: number;
 }
@@ -17,10 +18,20 @@ export function KpiCards({ stats }: { stats: KpiStats }) {
       title: "All-time Revenue",
       value: formatCompactCurrency(stats.totalRevenue),
       fullValue: formatCurrency(stats.totalRevenue),
-      description: "Total sales & fees collected",
+      description: "Shop service income (excludes govt fees)",
       icon: TrendingUp,
       iconWrap:
         "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400",
+      valueClass: "text-zinc-900 dark:text-zinc-100",
+    },
+    {
+      title: "Govt Fee Held",
+      value: formatCompactCurrency(stats.govtFeeHeld || 0),
+      fullValue: formatCurrency(stats.govtFeeHeld || 0),
+      description: "Held for govt offices (not our income)",
+      icon: Landmark,
+      iconWrap:
+        "bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400",
       valueClass: "text-zinc-900 dark:text-zinc-100",
     },
     {
@@ -55,7 +66,7 @@ export function KpiCards({ stats }: { stats: KpiStats }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         return (

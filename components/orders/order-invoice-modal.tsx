@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { getGovtFeeCollected, getShopRevenue } from "@/lib/govt-fee";
 import { OrderStatus, PaymentStatus } from "@prisma/client";
 import { Printer, Receipt, X, CheckCircle2, AlertCircle } from "lucide-react";
 
@@ -63,6 +64,8 @@ export function OrderInvoiceModal({
   };
 
   const isFullyPaid = order.dueAmount <= 0 || order.paymentStatus === PaymentStatus.PAID;
+  const govtFeeHeld = getGovtFeeCollected(order.govtFee, order.paidAmount);
+  const shopIncome = getShopRevenue(order.govtFee, order.paidAmount);
 
   const handlePrint = () => {
     window.print();
@@ -260,6 +263,20 @@ export function OrderInvoiceModal({
                   <div className="flex justify-between py-0.5 border-b border-slate-100">
                     <span className="text-slate-500">Subtotal / Total:</span>
                     <span className="font-bold text-slate-900">{formatCurrency(order.totalAmount)}</span>
+                  </div>
+                  {govtFeeHeld > 0 && (
+                    <div className="flex justify-between py-0.5 border-b border-slate-100">
+                      <span className="text-slate-500">Govt fee held for office:</span>
+                      <span className="font-semibold text-sky-700">
+                        {formatCurrency(govtFeeHeld)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-0.5 border-b border-slate-100">
+                    <span className="text-slate-500">Our service income:</span>
+                    <span className="font-semibold text-slate-800">
+                      {formatCurrency(shopIncome)}
+                    </span>
                   </div>
                   <div className="flex justify-between py-0.5 border-b border-slate-100">
                     <span className="text-slate-500">Amount Paid:</span>

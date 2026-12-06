@@ -1,3 +1,5 @@
+import { getShopRevenue } from "@/lib/govt-fee";
+
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
 const DEFAULT_TIME_ZONE = "Asia/Dhaka";
@@ -6,6 +8,8 @@ const MAX_TREND_DAYS = 366;
 export type RevenueTrendOrder = {
   createdAt: Date | string;
   paidAmount: number;
+  /** Govt fee is a pass-through and must be excluded from revenue. */
+  govtFee?: number;
 };
 
 export type RevenueTrendPoint = {
@@ -217,7 +221,7 @@ export function buildRevenueTrend(
     if (Number.isNaN(createdAt.getTime())) continue;
 
     const key = toDateKeyInTimeZone(createdAt, tz);
-    const amount = Number(order.paidAmount);
+    const amount = getShopRevenue(order.govtFee ?? 0, Number(order.paidAmount));
     totals.set(key, (totals.get(key) ?? 0) + (Number.isFinite(amount) ? amount : 0));
   }
 

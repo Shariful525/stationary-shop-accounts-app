@@ -11,8 +11,10 @@ import {
   ArrowUpRight,
   Receipt,
   History,
+  Landmark,
 } from "lucide-react";
 import { LedgerEntryType } from "@prisma/client";
+import { getGovtFeeCollected } from "@/lib/govt-fee";
 
 export default async function LedgerPage({
   searchParams,
@@ -22,36 +24,51 @@ export default async function LedgerPage({
   const user = await requireAuth();
   const params = await searchParams;
 
-  const [cashDrawer, ledgerEntries, totalExpensesAggr, totalWithdrawalsAggr, totalDepositsAggr] =
-    await Promise.all([
-      prisma.cashAccount.findFirst({
-        where: { isActive: true },
-        orderBy: { isDefault: "desc" },
-      }),
-      prisma.ledgerEntry.findMany({
-        orderBy: { createdAt: "desc" },
-        include: {
-          account: { select: { name: true, type: true } },
-          performedBy: { select: { name: true } },
-        },
-      }),
-      prisma.expense.aggregate({
-        _sum: { amount: true },
-      }),
-      prisma.ledgerEntry.aggregate({
-        where: { type: LedgerEntryType.WITHDRAWAL },
-        _sum: { amount: true },
-      }),
-      prisma.ledgerEntry.aggregate({
-        where: { type: LedgerEntryType.DEPOSIT },
-        _sum: { amount: true },
-      }),
-    ]);
+  const [
+    cashDrawer,
+    ledgerEntries,
+    totalExpensesAggr,
+    totalWithdrawalsAggr,
+    totalDepositsAggr,
+    paidOrders,
+  ] = await Promise.all([
+    prisma.cashAccount.findFirst({
+      where: { isActive: true },
+      orderBy: { isDefault: "desc" },
+    }),
+    prisma.ledgerEntry.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        account: { select: { name: true, type: true } },
+        performedBy: { select: { name: true } },
+      },
+    }),
+    prisma.expense.aggregate({
+      _sum: { amount: true },
+    }),
+    prisma.ledgerEntry.aggregate({
+      where: { type: LedgerEntryType.WITHDRAWAL },
+      _sum: { amount: true },
+    }),
+    prisma.ledgerEntry.aggregate({
+      where: { type: LedgerEntryType.DEPOSIT },
+      _sum: { amount: true },
+    }),
+    prisma.serviceOrder.findMany({
+      select: { govtFee: true, paidAmount: true },
+    }),
+  ]);
 
   const drawerBalance = cashDrawer?.currentBalance || 0;
   const totalExpenses = totalExpensesAggr._sum.amount || 0;
   const totalWithdrawals = totalWithdrawalsAggr._sum.amount || 0;
   const totalDeposits = totalDepositsAggr._sum.amount || 0;
+  // Derived from orders (same as the dashboard) so it stays accurate even when
+  // a customer's advance credit covered part of the govt fee.
+  const govtFeeHeld = paidOrders.reduce(
+    (sum, order) => sum + getGovtFeeCollected(order.govtFee, order.paidAmount),
+    0
+  );
 
   const accountsList = cashDrawer ? [cashDrawer] : [];
 
@@ -81,7 +98,7 @@ export default async function LedgerPage({
       </div>
 
       {/* Account Balance & Totals Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Cash in Drawer Card */}
         <div className="rounded-md border border-blue-200 bg-gradient-to-br from-blue-600 to-indigo-700 p-5 text-white">
           <div className="flex items-center justify-between">
@@ -127,6 +144,22 @@ export default async function LedgerPage({
           </div>
           <p className="mt-1 text-[11px] text-slate-400">
             Total deductions from register
+          </p>
+        </div>
+
+        {/* Govt Fee Held */}
+        <div className="rounded-md border border-sky-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Govt Fee Held
+            </span>
+            <Landmark className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+          </div>
+          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">
+            {formatCurrency(govtFeeHeld)}
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Collected on behalf of govt offices
           </p>
         </div>
 

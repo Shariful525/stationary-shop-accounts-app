@@ -57,7 +57,7 @@ export async function getRevenueTrendAction(
 
     const orders = await prisma.serviceOrder.findMany({
       where: { createdAt: { gte: start, lte: end } },
-      select: { createdAt: true, paidAmount: true },
+      select: { createdAt: true, paidAmount: true, govtFee: true },
     });
 
     return {

@@ -13,6 +13,7 @@ import {
   getZonedDayBounds,
   resolveTimeZone,
 } from "@/lib/revenue-trend";
+import { getGovtFeeCollected, getShopRevenue } from "@/lib/govt-fee";
 
 export default async function DashboardPage() {
   const user = await requireAuth();
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
     todayExpenses,
     totalExpensesAggregate,
     totalWithdrawalsAggregate,
-    totalRevenueAggregate,
+    paidOrders,
     recentOrders,
     recentLedger,
     trendOrders,
@@ -69,8 +70,8 @@ export default async function DashboardPage() {
       where: { type: LedgerEntryType.WITHDRAWAL },
       _sum: { amount: true },
     }),
-    prisma.serviceOrder.aggregate({
-      _sum: { paidAmount: true },
+    prisma.serviceOrder.findMany({
+      select: { paidAmount: true, govtFee: true },
     }),
     prisma.serviceOrder.findMany({
       take: 8,
@@ -89,7 +90,7 @@ export default async function DashboardPage() {
     }),
     prisma.serviceOrder.findMany({
       where: { createdAt: { gte: trendBounds.start, lte: trendBounds.end } },
-      select: { createdAt: true, paidAmount: true },
+      select: { createdAt: true, paidAmount: true, govtFee: true },
     }),
   ]);
 
@@ -100,9 +101,20 @@ export default async function DashboardPage() {
     settings.timezone
   );
 
+  // Govt fees are pass-through money, so only the shop's own share is revenue.
+  const totalRevenue = paidOrders.reduce(
+    (sum, order) => sum + getShopRevenue(order.govtFee, order.paidAmount),
+    0
+  );
+  const govtFeeHeld = paidOrders.reduce(
+    (sum, order) => sum + getGovtFeeCollected(order.govtFee, order.paidAmount),
+    0
+  );
+
   const kpiStats = {
     cashDrawerBalance: cashDrawer?.currentBalance || 0,
-    totalRevenue: totalRevenueAggregate._sum.paidAmount || 0,
+    totalRevenue,
+    govtFeeHeld,
     totalExpenses: totalExpensesAggregate._sum.amount || 0,
     totalWithdrawals: totalWithdrawalsAggregate._sum.amount || 0,
     activeCustomers: customersCount,

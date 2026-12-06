@@ -12,6 +12,7 @@ import {
   LedgerSource,
 } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { getGovtFeePortion, getShopCharge } from "@/lib/govt-fee";
 
 export type OrderActionResult = {
   success: boolean;
@@ -29,9 +30,10 @@ export async function createOrderAction(
     const customerId = formData.get("customerId") as string;
     const serviceId = formData.get("serviceId") as string;
     const accountId = formData.get("accountId") as string;
-    const extraFee = parseFloat((formData.get("extraFee") as string) || "0");
-    const discount = parseFloat((formData.get("discount") as string) || "0");
-    const paidAmount = parseFloat((formData.get("paidAmount") as string) || "0");
+    const extraFee = Math.max(0, parseFloat((formData.get("extraFee") as string) || "0"));
+    const discount = Math.max(0, parseFloat((formData.get("discount") as string) || "0"));
+    const govtFeeInput = parseFloat((formData.get("govtFee") as string) || "");
+    const rawPaidAmount = Math.max(0, parseFloat((formData.get("paidAmount") as string) || "0"));
     const paymentMethod = (formData.get("paymentMethod") as PaymentMethod) || PaymentMethod.CASH;
     const customValuesJson = formData.get("customValuesJson") as string;
     const notes = (formData.get("notes") as string)?.trim() || null;
@@ -50,8 +52,15 @@ export async function createOrderAction(
     }
 
     const baseCharge = service.baseCharge;
-    const govtFee = service.govtFee;
-    const totalAmount = Math.max(0, baseCharge + govtFee + extraFee - discount);
+    // Govt fee can be adjusted at the counter, but defaults to the service rate.
+    const govtFee =
+      Number.isFinite(govtFeeInput) && govtFeeInput >= 0 ? govtFeeInput : service.govtFee;
+
+    // A discount reduces the shop's charge only; the govt challan is always
+    // collected in full and is held for the government office.
+    const shopCharge = getShopCharge(baseCharge, extraFee, discount);
+    const totalAmount = shopCharge + govtFee;
+    const paidAmount = Math.min(rawPaidAmount, totalAmount);
 
     // Check available advance balance in customer profile to deduct automatically
     const availableAdvance = customer.advanceBalance || 0;
@@ -60,6 +69,9 @@ export async function createOrderAction(
 
     const finalPaidAmount = paidAmount + advanceToDeduct;
     const finalDueAmount = Math.max(0, initialDue - advanceToDeduct);
+
+    // Govt fee is treated as collected first; the rest is shop income.
+    const govtFeeCollected = getGovtFeePortion(govtFee, 0, finalPaidAmount);
 
     let paymentStatus: PaymentStatus = PaymentStatus.DUE;
     if (finalPaidAmount >= totalAmount && totalAmount > 0) {
@@ -71,6 +83,9 @@ export async function createOrderAction(
     const orderNotes = [
       notes,
       advanceToDeduct > 0 ? `Advance Credit Applied: ৳${advanceToDeduct.toFixed(2)}` : null,
+      govtFeeCollected > 0
+        ? `Govt fee held for office: ৳${govtFeeCollected.toFixed(2)}`
+        : null,
     ]
       .filter(Boolean)
       .join(" | ");
@@ -130,7 +145,8 @@ export async function createOrderAction(
         });
       }
 
-      // 3. If paidAmount > 0 and accountId provided, credit cash account and write ledger entry
+      // 3. If paidAmount > 0 and accountId provided, credit cash account and write
+      //    split ledger entries: shop income vs. govt fee held for the office.
       if (paidAmount > 0 && accountId) {
         const cashAcc = await tx.cashAccount.findUnique({
           where: { id: accountId },
@@ -139,32 +155,60 @@ export async function createOrderAction(
         if (cashAcc) {
           const balanceBefore = cashAcc.currentBalance;
           const balanceAfter = balanceBefore + paidAmount;
+          const cashGovtPortion = getGovtFeePortion(govtFee, 0, paidAmount);
+          const cashShopPortion = Math.max(0, paidAmount - cashGovtPortion);
+          const ledgerBase = Date.now().toString().slice(-6);
 
-          // Credit cash register
+          // Credit cash register with the full cash received (physical cash).
           await tx.cashAccount.update({
             where: { id: accountId },
             data: { currentBalance: balanceAfter },
           });
 
-          // Create Double-Entry Ledger Entry
-          await tx.ledgerEntry.create({
-            data: {
-              entryNumber: `LED-SO-${Date.now().toString().slice(-6)}`,
-              accountId,
-              type: LedgerEntryType.INCOME,
-              direction: LedgerDirection.INFLOW,
-              amount: paidAmount,
-              balanceBefore,
-              balanceAfter,
-              source: LedgerSource.SERVICE_SALE,
-              referenceId: createdOrder.id,
-              referenceType: "ServiceOrder",
-              serviceOrderId: createdOrder.id,
-              customerId,
-              note: `Service Payment: ${service.name} for ${customer.name} (${orderNumber})`,
-              performedById: user.id,
-            },
-          });
+          let runningBalance = balanceBefore;
+
+          if (cashShopPortion > 0) {
+            await tx.ledgerEntry.create({
+              data: {
+                entryNumber: `LED-SO-${ledgerBase}-I`,
+                accountId,
+                type: LedgerEntryType.INCOME,
+                direction: LedgerDirection.INFLOW,
+                amount: cashShopPortion,
+                balanceBefore: runningBalance,
+                balanceAfter: runningBalance + cashShopPortion,
+                source: LedgerSource.SERVICE_SALE,
+                referenceId: createdOrder.id,
+                referenceType: "ServiceOrder",
+                serviceOrderId: createdOrder.id,
+                customerId,
+                note: `Service income: ${service.name} for ${customer.name} (${orderNumber})`,
+                performedById: user.id,
+              },
+            });
+            runningBalance += cashShopPortion;
+          }
+
+          if (cashGovtPortion > 0) {
+            await tx.ledgerEntry.create({
+              data: {
+                entryNumber: `LED-SO-${ledgerBase}-G`,
+                accountId,
+                type: LedgerEntryType.GOVT_FEE,
+                direction: LedgerDirection.INFLOW,
+                amount: cashGovtPortion,
+                balanceBefore: runningBalance,
+                balanceAfter: runningBalance + cashGovtPortion,
+                source: LedgerSource.GOVT_FEE_COLLECTION,
+                referenceId: createdOrder.id,
+                referenceType: "ServiceOrder",
+                serviceOrderId: createdOrder.id,
+                customerId,
+                note: `Govt fee held for office: ${service.name} for ${customer.name} (${orderNumber})`,
+                performedById: user.id,
+              },
+            });
+          }
         }
       }
     });
@@ -254,6 +298,7 @@ export async function collectDuePaymentAction(
       // 1. Settle against target order if specified, then cascade to customer's recent due orders (LIFO / desc)
       let remainingToDistribute = amountPaid;
       let orderNumberText = "";
+      let govtCollectedTotal = 0;
 
       if (orderId) {
         const order = await tx.serviceOrder.findUnique({
@@ -267,6 +312,12 @@ export async function collectDuePaymentAction(
           const newDueAmount = Math.max(0, order.dueAmount - deduct);
           const newPaymentStatus: PaymentStatus =
             newDueAmount <= 0 ? PaymentStatus.PAID : PaymentStatus.PARTIAL;
+
+          govtCollectedTotal += getGovtFeePortion(
+            order.govtFee,
+            order.paidAmount,
+            newPaidAmount
+          );
 
           await tx.serviceOrder.update({
             where: { id: orderId },
@@ -299,6 +350,12 @@ export async function collectDuePaymentAction(
           const newDueAmount = Math.max(0, unpOrder.dueAmount - deduct);
           const newPaymentStatus: PaymentStatus =
             newDueAmount <= 0 ? PaymentStatus.PAID : PaymentStatus.PARTIAL;
+
+          govtCollectedTotal += getGovtFeePortion(
+            unpOrder.govtFee,
+            unpOrder.paidAmount,
+            newPaidAmount
+          );
 
           await tx.serviceOrder.update({
             where: { id: unpOrder.id },
@@ -337,32 +394,61 @@ export async function collectDuePaymentAction(
         data: { currentBalance: balanceAfter },
       });
 
-      // 4. Create Ledger Entry
+      // 4. Create split Ledger Entries: shop income vs. govt fee held for office
       const advanceSummary = advanceStored > 0
         ? ` (৳${advanceStored.toFixed(2)} stored as Advance Credit)`
         : "";
       const dueSummary = totalAppliedToDues > 0
         ? `৳${totalAppliedToDues.toFixed(2)} applied to recent orders`
         : "Advance Deposit";
+      const incomeCollectedTotal = Math.max(0, amountPaid - govtCollectedTotal);
+      const ledgerBase = Date.now().toString().slice(-6);
+      const paymentNote = `Payment from ${customer.name}${orderNumberText}: ৳${amountPaid.toFixed(2)} (${dueSummary}${advanceSummary})${note ? ` [${note}]` : ""}`;
 
-      await tx.ledgerEntry.create({
-        data: {
-          entryNumber: `LED-DUE-${Date.now().toString().slice(-6)}`,
-          accountId: drawer.id,
-          type: LedgerEntryType.INCOME,
-          direction: LedgerDirection.INFLOW,
-          amount: amountPaid,
-          balanceBefore,
-          balanceAfter,
-          source: LedgerSource.CUSTOMER_DUE_PAYMENT,
-          referenceId: orderId || customerId,
-          referenceType: orderId ? "ServiceOrder" : "Customer",
-          serviceOrderId: orderId || undefined,
-          customerId,
-          note: `Payment from ${customer.name}${orderNumberText}: ৳${amountPaid.toFixed(2)} (${dueSummary}${advanceSummary})${note ? ` [${note}]` : ""}`,
-          performedById: user.id,
-        },
-      });
+      let runningBalance = balanceBefore;
+
+      if (incomeCollectedTotal > 0) {
+        await tx.ledgerEntry.create({
+          data: {
+            entryNumber: `LED-DUE-${ledgerBase}-I`,
+            accountId: drawer.id,
+            type: LedgerEntryType.INCOME,
+            direction: LedgerDirection.INFLOW,
+            amount: incomeCollectedTotal,
+            balanceBefore: runningBalance,
+            balanceAfter: runningBalance + incomeCollectedTotal,
+            source: LedgerSource.CUSTOMER_DUE_PAYMENT,
+            referenceId: orderId || customerId,
+            referenceType: orderId ? "ServiceOrder" : "Customer",
+            serviceOrderId: orderId || undefined,
+            customerId,
+            note: paymentNote,
+            performedById: user.id,
+          },
+        });
+        runningBalance += incomeCollectedTotal;
+      }
+
+      if (govtCollectedTotal > 0) {
+        await tx.ledgerEntry.create({
+          data: {
+            entryNumber: `LED-DUE-${ledgerBase}-G`,
+            accountId: drawer.id,
+            type: LedgerEntryType.GOVT_FEE,
+            direction: LedgerDirection.INFLOW,
+            amount: govtCollectedTotal,
+            balanceBefore: runningBalance,
+            balanceAfter: runningBalance + govtCollectedTotal,
+            source: LedgerSource.GOVT_FEE_COLLECTION,
+            referenceId: orderId || customerId,
+            referenceType: orderId ? "ServiceOrder" : "Customer",
+            serviceOrderId: orderId || undefined,
+            customerId,
+            note: `Govt fee held for office: ৳${govtCollectedTotal.toFixed(2)} from ${customer.name}${orderNumberText}${note ? ` [${note}]` : ""}`,
+            performedById: user.id,
+          },
+        });
+      }
     });
 
     revalidatePath("/orders");
@@ -429,23 +515,51 @@ export async function deleteOrderAndRefundAction(orderId: string): Promise<Order
           data: { currentBalance: balanceAfter },
         });
 
-        // Log refund in ledger
-        await tx.ledgerEntry.create({
-          data: {
-            entryNumber: `LED-REF-${Date.now().toString().slice(-6)}`,
-            accountId: drawer.id,
-            type: LedgerEntryType.WITHDRAWAL,
-            direction: LedgerDirection.OUTFLOW,
-            amount: order.paidAmount,
-            balanceBefore,
-            balanceAfter,
-            source: LedgerSource.MANUAL_ADJUSTMENT,
-            referenceType: "OrderRefund",
-            customerId: order.customerId,
-            note: `Refund to ${order.customer.name} for Cancelled Order ${order.orderNumber} (${order.service.name}): ৳${order.paidAmount.toFixed(2)} refunded from Cash Drawer`,
-            performedById: user.id,
-          },
-        });
+        // Log refund in ledger. Split the reversal so any govt fee held for an
+        // office is released back to the customer and removed from the liability.
+        const govtHeldOnOrder = getGovtFeePortion(order.govtFee, 0, order.paidAmount);
+        const shopRefund = Math.max(0, order.paidAmount - govtHeldOnOrder);
+        const ledgerBase = Date.now().toString().slice(-6);
+        let runningBalance = balanceBefore;
+
+        if (shopRefund > 0) {
+          await tx.ledgerEntry.create({
+            data: {
+              entryNumber: `LED-REF-${ledgerBase}-I`,
+              accountId: drawer.id,
+              type: LedgerEntryType.WITHDRAWAL,
+              direction: LedgerDirection.OUTFLOW,
+              amount: shopRefund,
+              balanceBefore: runningBalance,
+              balanceAfter: runningBalance - shopRefund,
+              source: LedgerSource.MANUAL_ADJUSTMENT,
+              referenceType: "OrderRefund",
+              customerId: order.customerId,
+              note: `Refund to ${order.customer.name} for Cancelled Order ${order.orderNumber} (${order.service.name}): ৳${shopRefund.toFixed(2)} refunded from Cash Drawer`,
+              performedById: user.id,
+            },
+          });
+          runningBalance -= shopRefund;
+        }
+
+        if (govtHeldOnOrder > 0) {
+          await tx.ledgerEntry.create({
+            data: {
+              entryNumber: `LED-REF-${ledgerBase}-G`,
+              accountId: drawer.id,
+              type: LedgerEntryType.GOVT_FEE,
+              direction: LedgerDirection.OUTFLOW,
+              amount: govtHeldOnOrder,
+              balanceBefore: runningBalance,
+              balanceAfter: runningBalance - govtHeldOnOrder,
+              source: LedgerSource.GOVT_FEE_COLLECTION,
+              referenceType: "OrderRefund",
+              customerId: order.customerId,
+              note: `Govt fee released from hold for Cancelled Order ${order.orderNumber}: ৳${govtHeldOnOrder.toFixed(2)} refunded to customer`,
+              performedById: user.id,
+            },
+          });
+        }
       }
 
       // 2. If order had unpaid due, remove it from customer's profile balance

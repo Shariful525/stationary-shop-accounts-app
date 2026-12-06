@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAppSettings } from "@/components/providers/app-settings-provider";
 import { createOrderAction, OrderActionResult } from "@/actions/order-actions";
 import { formatCurrency } from "@/lib/utils";
+import { getShopCharge } from "@/lib/govt-fee";
 import {
   AlertCircle,
   ArrowRight,
@@ -102,6 +103,7 @@ export function NewOrderForm({
 
   const [extraFee, setExtraFee] = useState(0);
   const [discount, setDiscount] = useState(0);
+  const [govtFee, setGovtFee] = useState(services[0]?.govtFee || 0);
   const [paidAmount, setPaidAmount] = useState<number | "">(0);
 
   // Dynamic field key-value state
@@ -113,8 +115,12 @@ export function NewOrderForm({
 
   const selectedService = services.find((s) => s.id === selectedServiceId) || services[0];
   const baseCharge = selectedService?.baseCharge || 0;
-  const govtFee = selectedService?.govtFee || 0;
-  const totalAmount = Math.max(0, baseCharge + govtFee + (extraFee || 0) - (discount || 0));
+  // The govt fee is editable at the counter, but starts from the service default.
+  const safeGovtFee = Math.max(0, govtFee || 0);
+  // A discount reduces the shop charge only; the govt challan is never discounted.
+  const shopCharge = getShopCharge(baseCharge, extraFee, discount);
+  const totalAmount = shopCharge + safeGovtFee;
+  const heldGovtFee = Math.min(safeGovtFee, totalAmount);
 
   const selectedAccount = accounts.find((a) => a.id === selectedAccountId) || accounts[0];
 
@@ -357,6 +363,8 @@ export function NewOrderForm({
                 value={selectedServiceId}
                 onValueChange={(val) => {
                   setSelectedServiceId(val);
+                  const nextService = services.find((s) => s.id === val);
+                  setGovtFee(nextService?.govtFee || 0);
                   setCustomFieldValues({});
                 }}
                 placeholder="Search service by name..."
@@ -513,11 +521,16 @@ export function NewOrderForm({
                   {formatCurrency(baseCharge)}
                 </span>
               </div>
-              {govtFee > 0 && (
+              {heldGovtFee > 0 && (
                 <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
-                  <span>Govt fee / challan</span>
+                  <span className="flex items-center gap-1">
+                    Govt fee / challan
+                    <span className="rounded bg-sky-100 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                      Held
+                    </span>
+                  </span>
                   <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {formatCurrency(govtFee)}
+                    {formatCurrency(heldGovtFee)}
                   </span>
                 </div>
               )}
@@ -539,6 +552,29 @@ export function NewOrderForm({
                 <span>Total payable</span>
                 <span>{formatCurrency(totalAmount)}</span>
               </div>
+             
+            </div>
+
+            {/* Govt fee input */}
+            <div className="space-y-1.5 ">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  Govt fee / challan ({currencySymbol})
+                </label>
+                <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                  Pass-through
+                </span>
+              </div>
+              <input
+                type="number"
+                name="govtFee"
+                min="0"
+                step="0.01"
+                value={safeGovtFee}
+                onChange={(e) => setGovtFee(Math.max(0, parseFloat(e.target.value) || 0))}
+                className="h-10 w-full rounded-md border border-sky-200 bg-white px-3 text-sm font-bold text-zinc-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 dark:border-sky-900/60 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+             
             </div>
 
             {/* Adjustments */}
@@ -630,6 +666,7 @@ export function NewOrderForm({
                   Leave at 0 to record the full amount as customer due.
                 </p>
               )}
+            
             </div>
 
             {/* Payment method & cash account */}
